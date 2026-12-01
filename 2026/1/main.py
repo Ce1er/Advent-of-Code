@@ -3,29 +3,30 @@ def main() -> None:
         lines = f.readlines()
 
     frequency: dict[int, int] = {}
-    best: set[int] = set()
     for line in lines:
         num = int(line)
         frequency[num] = (frequency.get(num) or 0) + 1
 
-        if len(best) < 3:
-            best.add(num)
-        elif num not in best:
-            lowest_number = None
-            lowest_count = float("inf")
-            for i, n in enumerate(best):
-                if frequency[n] < lowest_count and n != num:
-                    lowest_count = frequency[n]
-                    lowest_number = n
+    worst: set[int] = set()
+    for k, v in frequency.items():
+        if len(worst) < 3:
+            worst.add(k)
+        else:
+            lowest = float("inf"), 0
+            highest = 0, 0
+            for x in worst:
+                if frequency[x] > v:
+                    lowest = (frequency[x], x)
 
-            assert lowest_number is not None
+                if frequency[x] > highest[0]:
+                    highest = frequency[x], x
 
-            if lowest_count < frequency[num]:
-                best.remove(lowest_number)
-                best.add(num)
+            if v < lowest[1]:
+                worst.remove(highest[1])
+                worst.add(k)
 
     answer = 1
-    for num in best:
+    for num in worst:
         answer *= num
 
     print(answer)
