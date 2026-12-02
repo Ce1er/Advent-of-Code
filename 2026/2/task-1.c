@@ -1,3 +1,4 @@
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -84,16 +85,12 @@ int taskTwo() {
       }
       done = false;
 
-      char *tmp = prev;
-      int gap = 0;
-      do {
-        tmp++;
-        gap++;
-        if (tmp > end) {
-          tmp = pattern;
-        }
-      } while (tmp != current);
-
+      int gap;
+      if (prev < current) {
+        gap = current - prev;
+      } else {
+        gap = (current - pattern) + (end - prev) + 1;
+      }
       distance += gap;
 
       if (count > 1) {
