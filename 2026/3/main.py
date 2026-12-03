@@ -28,18 +28,13 @@ def task_2() -> int:
     with open("input", "r") as f:
         grid = np.array([list(x.strip()) for x in f if x != "\n"])
 
-    # squares = 0
     squares = set()
 
     for coord1, coord2 in it.combinations(np.argwhere(grid == "#"), 2):
-        # if not np.all(coord2 > coord1):
-        #     continue
-
         midpoint = (coord2 + coord1) / 2
         corner = coord2 - midpoint
 
         num = np.complex128(*corner)
-        # print(num)
         corner_3 = np.multiply(num, np.complex128(np.cos(np.pi / 2), np.sin(np.pi / 2)))
         corner_4 = np.multiply(
             num, np.complex128(np.cos(-np.pi / 2), np.sin(-np.pi / 2))
