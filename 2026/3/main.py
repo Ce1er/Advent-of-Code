@@ -53,11 +53,6 @@ def task_2() -> int:
 
         try:
             if grid[*coord3] == "#" and grid[*coord4] == "#":
-                # Make hashable and ignore corner order
-                corners = str(
-                    sorted([str(x) for x in [coord1, coord2, coord3, coord4]])
-                )
-
                 # HACK: Check distances
                 if not (
                     np.hypot(*(coord1 - coord3))
@@ -66,6 +61,11 @@ def task_2() -> int:
                     == np.hypot(*(coord4 - coord2))
                 ):
                     continue
+
+                # Make hashable and ignore corner order
+                corners = str(
+                    sorted([str(x) for x in [coord1, coord2, coord3, coord4]])
+                )
 
                 squares.add(corners)
 
