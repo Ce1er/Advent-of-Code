@@ -11,15 +11,18 @@ def task_1() -> int:
     squares = 0
     for y, row in enumerate(grid):
         for x, item in enumerate(row):
-            for size in range(1, max_size - max(x, y)):
-                # Check for square with top-left corner x,y and given size
-                if (
-                    grid[y][x] == "#"
-                    and grid[y + size][x] == "#"
-                    and grid[y][x + size] == "#"
-                    and grid[y + size][x + size] == "#"
-                ):
-                    squares += 1
+            for size in range(1, max_size - min(x, y)):
+                try:
+                    # Check for square with top-left corner x,y and given size
+                    if (
+                        grid[y][x] == "#"
+                        and grid[y + size][x] == "#"
+                        and grid[y][x + size] == "#"
+                        and grid[y + size][x + size] == "#"
+                    ):
+                        squares += 1
+                except IndexError:
+                    pass
 
     return squares
 
