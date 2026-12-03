@@ -24,16 +24,6 @@ def task_1() -> int:
     return squares
 
 
-def rotate(coords, rotation):
-    return np.array(
-        [
-            coords[0] * np.cos(rotation) - coords[1] * np.sin(rotation),
-            coords[0] * np.sin(rotation) + coords[1] * np.cos(rotation),
-        ],
-        np.int64,
-    )
-
-
 def task_2() -> int:
     with open("input", "r") as f:
         grid = np.array([list(x.strip()) for x in f if x != "\n"])
