@@ -33,15 +33,14 @@ def task_2() -> int:
 
     squares = set()
 
+    half_pi = np.pi / 2
     for coord1, coord2 in it.combinations(np.argwhere(grid == "#"), 2):
         midpoint = (coord2 + coord1) / 2
         corner = coord2 - midpoint
 
         num = np.complex128(*corner)
-        corner_3 = np.multiply(num, np.complex128(np.cos(np.pi / 2), np.sin(np.pi / 2)))
-        corner_4 = np.multiply(
-            num, np.complex128(np.cos(-np.pi / 2), np.sin(-np.pi / 2))
-        )
+        corner_3 = np.multiply(num, np.complex128(np.cos(half_pi), np.sin(half_pi)))
+        corner_4 = np.multiply(num, np.complex128(np.cos(-half_pi), np.sin(-half_pi)))
 
         coord3 = np.array(
             [int(corner_3.real + midpoint[0]), int(corner_3.imag + midpoint[1])]
@@ -51,7 +50,8 @@ def task_2() -> int:
         )
 
         # Need to check because negative indexes won't be out of bounds
-        if np.min(np.array([coord3, coord4])) < 0:
+        # if np.min(np.array([coord3, coord4])) < 0:
+        if coord3[0] < 0 or coord3[1] < 0 or coord4[0] < 0 or coord4[1] < 0:
             continue
 
         try:
