@@ -34,13 +34,15 @@ def task_2() -> int:
     squares = set()
 
     half_pi = np.pi / 2
+    cos_half_pi = np.cos(half_pi)
+    sin_half_pi = np.sin(half_pi)
     for coord1, coord2 in it.combinations(np.argwhere(grid == "#"), 2):
         midpoint = (coord2 + coord1) / 2
         corner = coord2 - midpoint
 
         num = np.complex128(*corner)
-        corner_3 = np.multiply(num, np.complex128(np.cos(half_pi), np.sin(half_pi)))
-        corner_4 = np.multiply(num, np.complex128(np.cos(-half_pi), np.sin(-half_pi)))
+        corner_3 = np.multiply(num, np.complex128(cos_half_pi, sin_half_pi))
+        corner_4 = np.multiply(num, np.complex128(cos_half_pi, -sin_half_pi))
 
         coord3 = np.array(
             [int(corner_3.real + midpoint[0]), int(corner_3.imag + midpoint[1])]
