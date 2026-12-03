@@ -48,7 +48,7 @@ def task_2() -> int:
         )
 
         # Need to check because negative indexes won't be out of bounds
-        if not (np.all(coord3 >= 0) and np.all(coord4 >= 0)):
+        if np.min(np.array([coord3, coord4])) < 0:
             continue
 
         try:
