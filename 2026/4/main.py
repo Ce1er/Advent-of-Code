@@ -14,8 +14,8 @@ def num_instructions(barcode) -> int:
 
     n = 1
     while True:
+        mod = lambda x: x % n
         for c in it.combinations(positions.values(), 2):
-            mod = lambda x: x % n
             if set(map(mod, c[0])) & set(map(mod, c[1])) != set():
                 break
         else:
