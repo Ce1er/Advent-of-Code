@@ -14,7 +14,7 @@ def num_instructions(barcode) -> int:
 
     n = 1
     while True:
-        for c in it.combinations_with_replacement(positions.values(), 2):
+        for c in it.combinations(positions.values(), 2):
             if c[0] == c[1]:
                 continue
 
