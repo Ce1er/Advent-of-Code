@@ -36,13 +36,15 @@ def task_2() -> int:
     half_pi = np.pi / 2
     cos_half_pi = np.cos(half_pi)
     sin_half_pi = np.sin(half_pi)
+    ANTICLOCKWISE = np.complex128(cos_half_pi, sin_half_pi)
+    CLOCKWISE = np.complex128(cos_half_pi, -sin_half_pi)
     for coord1, coord2 in it.combinations(np.argwhere(grid == "#"), 2):
         midpoint = (coord2 + coord1) / 2
         corner = coord2 - midpoint
 
         num = np.complex128(*corner)
-        corner_3 = np.multiply(num, np.complex128(cos_half_pi, sin_half_pi))
-        corner_4 = np.multiply(num, np.complex128(cos_half_pi, -sin_half_pi))
+        corner_3 = np.multiply(num, ANTICLOCKWISE)
+        corner_4 = np.multiply(num, CLOCKWISE)
 
         coord3 = np.array(
             [int(corner_3.real + midpoint[0]), int(corner_3.imag + midpoint[1])]
