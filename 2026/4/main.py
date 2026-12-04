@@ -7,7 +7,7 @@ def num_instructions(barcode) -> int:
         if letter == "?":
             continue
 
-        if positions.get(letter) == None:
+        if positions.get(letter) is None:
             positions[letter] = set()
 
         positions[letter].add(i)
