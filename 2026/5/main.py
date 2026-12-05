@@ -92,12 +92,13 @@ def task_two() -> int:
         buttons = [Button(button.strip()) for button in f.readlines()[0].split()]
 
     nums: set[int] = {0}
-    count = -1
-    while len(nums) > count:
-        count = len(nums)
-        for n in nums.copy():
+    new = nums.copy()
+    while len(new) > 0:
+        before = nums.copy()
+        for n in new:
             for button in buttons:
                 nums.add(button.operate(n, cutoff=True))
+        new = nums - before
 
     return sum(nums)
 
