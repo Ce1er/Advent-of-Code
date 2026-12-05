@@ -81,8 +81,7 @@ def task_one() -> int:
         n = 0
         for button in c:
             n = button.operate(n)
-
-        nums.add(n)
+            nums.add(n)
 
     return sum(nums)
 
