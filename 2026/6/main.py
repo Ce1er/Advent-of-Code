@@ -1,75 +1,68 @@
-import itertools as it
-import numpy as np
+class Node:
+    def __init__(self, label) -> None:
+        self.connections: set[Node] = set()
+        self.label = label
+
+    def connect(self, node):
+        if node in self.connections:
+            return
+
+        self.connections.add(node)
+        node.connect(self)
+
+    def get_connections(self):
+        return self.connections
+
+    def is_corner(self):
+        return len(self.connections) == 2
+
+    def is_edge(self):
+        return len(self.connections) == 3
 
 
-def task_one():
-    connections: dict[int, set[int]] = {}
+def task_one() -> int:
+    nodes: dict[str, Node] = {}
     with open("input", "r") as f:
         for line in f:
-            light, cons = line.strip().split("-")
-            cons = set(map(int, cons.split(",")))
-            connections[int(light)] = cons
+            frm, to = line.split("-")
+            if nodes.get(frm) is None:
+                nodes[frm] = Node(frm)
 
-            for n in cons:
-                if connections.get(n) is None:
-                    connections[n] = set()
+            for n in to.strip().split(","):
+                if nodes.get(n) is None:
+                    nodes[n] = Node(n)
 
-    side_length = int(len(connections) ** 0.5)
-    if side_length**2 != len(connections):
-        raise Exception
+                nodes[frm].connect(nodes[n])
 
-    print(len(connections))
-    for c in it.permutations(connections.keys()):
-        grid = np.array(c).reshape(side_length, side_length)
-        correct = True
+    corners = set(filter(lambda x: x.is_corner(), nodes.values()))
 
-        for light, cons in connections.items():
-            location = np.where(grid == light)
-            # print(location)
-            not_found = set(cons)
-            # print(not_found)
-            for direction in it.product((-1, 0, 1), repeat=2):
-                if not_found == set():
-                    break
+    edges = set(filter(lambda x: x.is_edge(), nodes.values()))
 
-                if direction == (0, 0):
-                    continue
+    side_length = (len(edges) // 4) + 2
+    distance = side_length // 2
 
-                search_location = (
-                    int(direction[0] + location[0][0]),
-                    int(direction[1] + location[1][0]),
-                )
-                if (
-                    search_location[0] >= 0
-                    and search_location[1] >= 0
-                    and search_location[0] < side_length
-                    and search_location[1] < side_length
-                ):
-                    # not_found[grid[*search_location]] = True
-                    num = grid[*search_location]
-                    not_found = not_found - {int(num)}
-            else:
-                correct = False
+    # The middle will be the only one within `distance` of all corners.
+    middle = set(nodes.values())
+    for corner in corners:
+        searched: set[Node] = set()
+        new = {corner}
+        for i in range(distance + 1):
+            found = set()
+            for node in new:
+                found |= node.get_connections()
 
-        if correct:
-            return grid[side_length // 2, side_length // 2]
+            new = found - searched
+            searched |= found
+
+        print("b", len(middle))
+        middle &= searched
+        print("a", len(middle))
+
+    print(len(corners), len(middle))
+    assert len(middle) == 1
+
+    return next(iter(middle)).label
 
 
 if __name__ == "__main__":
     print(task_one())
-
-# Idea
-# Work out the "chains"
-# Find every way to place those in a grid
-# Start with the head of longest chain and place somewhere random
-# Recursive call that places next in random location
-# If it is impossible to place it then backtrack
-# Once it has been placed do the same for the next chain
-# If it turns out to be impossible then backtrack
-
-# That would work but still very very slowly
-# I think it is gonna have to be a graph solution
-# Create a graph with all the nodes and connections
-# Then somehow plop that into a 2d grid
-# The example has really nice connections, everything is connected. And actually that is stated in the question, way easier than I thought lol.
-# Find the corners which will be the only with 2 connections and just work your way inwards.
