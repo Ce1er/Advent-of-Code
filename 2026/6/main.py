@@ -177,6 +177,9 @@ def task_two() -> str:
             three_coords = get_coordinates("3", [pair1, pair2], side_length)
             ans_coords = get_coordinates("2026", [pair1, pair2], side_length)
 
+            # The light with ID 1 goes at coordinates 47,30.
+            # The light with ID 2 goes at coordinates 29,59.
+            # The light with ID 3 goes at coordinates 56,35.
             x, y = one_coords[0] - 47, one_coords[1] - 30
             if (
                 (two_coords[0] - x == 29)
@@ -184,16 +187,8 @@ def task_two() -> str:
                 and (three_coords[0] - x == 56)
                 and (three_coords[1] - y == 35)
             ):
+                print("hi")
                 return f"{ans_coords[0]-x},{ans_coords[1]-y}"
-
-    # x, y = ans_coords[0] - one_coords[0], ans_coords[1] - one_coords[1]
-    # for other in (two_coords, three_coords):
-    #     if not (
-    #         (ans_coords[0] - other[0] == x) and (ans_coords[1] - other[1] == y)
-    #     ):
-    #         break
-    # else:
-    #     print("ANSWER", ans_coords)
 
     print("SCALES", scales)
 
@@ -203,13 +198,7 @@ def task_two() -> str:
             raise Exception
 
     return "hi"
-    # Try every corner as 0,0
-    # We can determine the coordinates of a node based on its position from the corners
 
-
-# The light with ID 1 goes at coordinates 47,30.
-# The light with ID 2 goes at coordinates 29,59.
-# The light with ID 3 goes at coordinates 56,35.
 
 # Could do it based on distance from sides.
 # Need to determine which corners are diagonal from each other
