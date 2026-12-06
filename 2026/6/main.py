@@ -126,13 +126,22 @@ def get_coordinates(target: str, corners: list[list[Node]], side_length: int):
         raise Exception
 
 
+# Corners should be [[TL, BR], [BL, TR]]
+def rotate_corners(corners):
+    return [[corners[1][0], corners[1][1]], [corners[0][1], corners[0][0]]]
+
+
+def flip_corners(corners):
+    return [[corners[1][1], corners[1][0]], [corners[0][1], corners[0][0]]]
+
+
 def task_two() -> str:
     nodes = create_nodes()
     corners = set(filter(lambda x: x.is_corner(), nodes))
     edges = set(filter(lambda x: x.is_edge(), nodes))
     side_length = (len(edges) // 4) + 2
 
-    opposite_corners: list[set[Node]] = []
+    opposite_corners: list[list[Node]] = []
 
     first_corner = next(iter(corners))
     found = {first_corner}
@@ -145,33 +154,46 @@ def task_two() -> str:
 
         found |= new
 
-    opposite_corners.append({first_corner, next(iter(corners - found))})
-    opposite_corners.append(corners - opposite_corners[0])
+    opposite_corners.append([first_corner, next(iter(corners - found))])
+    opposite_corners.append(list(corners - set(opposite_corners[0])))
 
     scales: set[float] = set()
-    for c in it.permutations(opposite_corners):
+    # FIXME: The flipping corner logic is off
+    # I should probably just make some flip and rotate methods
+
+    for r1 in (False, True):
+        c = opposite_corners
+        if r1:
+            c = flip_corners(c)
+
         for reverse in (False, True):
+            if reverse:
+                c = rotate_corners(c)
             pair1 = list(c[0])
             pair2 = list(c[1])
-            if reverse:
-                pair1 = list(reversed(pair1))
-                pair2 = list(reversed(pair2))
 
             one_coords = get_coordinates("1", [pair1, pair2], side_length)
             two_coords = get_coordinates("2", [pair1, pair2], side_length)
             three_coords = get_coordinates("3", [pair1, pair2], side_length)
+            ans_coords = get_coordinates("2026", [pair1, pair2], side_length)
 
-            print(one_coords)
+            x, y = one_coords[0] - 47, one_coords[1] - 30
+            if (
+                (two_coords[0] - x == 29)
+                and (two_coords[1] - y == 59)
+                and (three_coords[0] - x == 56)
+                and (three_coords[1] - y == 35)
+            ):
+                return f"{ans_coords[0]-x},{ans_coords[1]-y}"
 
-            # k = one_coords[0] / 47
-            # if (
-            #     k * one_coords[1] == 30
-            #     and k * two_coords[0] == 29
-            #     and k * two_coords[1] == 59
-            #     and k * three_coords[0] == 56
-            #     and k * three_coords[1] == 35
-            # ):
-            #     scales.add(k)
+    # x, y = ans_coords[0] - one_coords[0], ans_coords[1] - one_coords[1]
+    # for other in (two_coords, three_coords):
+    #     if not (
+    #         (ans_coords[0] - other[0] == x) and (ans_coords[1] - other[1] == y)
+    #     ):
+    #         break
+    # else:
+    #     print("ANSWER", ans_coords)
 
     print("SCALES", scales)
 
