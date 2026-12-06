@@ -22,6 +22,9 @@ class Node:
     def is_edge(self):
         return len(self.connections) == 3
 
+    def __repr__(self):
+        return "Node: " + self.label
+
 
 def create_nodes() -> set[Node]:
     nodes: dict[str, Node] = {}
@@ -83,38 +86,44 @@ def distance(node1: Node, node2: str) -> int:
         found |= new
 
 
-def get_coordinates(
-    target: str, corners: list[list[Node]], side_length: int
-) -> tuple[int, int]:
-    # Corners should be [{TL, BR}, {BL, TR}]
+def get_coordinates(target: str, corners: list[list[Node]], side_length: int):
+    # Corners should be [[TL, BR], [BL, TR]]
+    x = corners[0][0]
+    edge_nodes: list[Node] = [x]
+    while len(edge_nodes) != side_length:
+        for node in x.get_connections():
+            if node in edge_nodes:
+                continue
 
-    distances = {
-        "tl": distance(corners[0][0], target),
-        "br": distance(corners[0][1], target),
-        "bl": distance(corners[1][0], target),
-        "tr": distance(corners[1][1], target),
-    }
+            if node.is_edge() or node.is_corner():
+                x = node
+                edge_nodes.append(node)
+                break
 
-    # x = distances["tr"] - distances["tl"]
-    # y = distances["tl"] - distances["bl"]
-    midpoint = side_length // 2
-    #
-    # # FIXME:
-    # print(x, y, midpoint)
-    # return midpoint + x // 2, midpoint + y // 2
+    other_corner = edge_nodes[-1]
+    # if len(other_corner) == 0:
+    #     raise Exception
 
-    for x in range(side_length):
-        for y in range(side_length):
-            if (
-                x + y == distances["tl"]
-                and x + (side_length - y + 1) == distances["bl"]
-                # and (side_length - x + 1) + y == distances["tr"]
-                # and x + (side_length - y + 1) == distances["bl"]
-                # and (side_length - x) + y == distances["tr"]
-            ):
-                print(x, y, side_length, "hi")
-                print(side_length, x, y, distances["tr"], distances["br"])
-                print(distances)
+    # I think how I was doing it before might be nicer if it actually worked
+    if other_corner == corners[1][0]:
+        # BL
+        # 1. Find nodes with y coordinate around the target. Above and below it shouldn't be in distance. If it is only in distance at the correct y coordinate then we can determine the exact coordinate.
+        distances = []
+        for n in edge_nodes:
+            distances.append(distance(n, target))
+
+        lowest = min(distances)
+        return (distances.index(lowest), lowest)
+    elif other_corner == corners[1][1]:
+        # TR
+        # 1. Find nodes with x coordinate around the target
+        distances = []
+        for n in edge_nodes:
+            distances.append(distance(n, target))
+        lowest = min(distances)
+        return (lowest, distances.index(lowest))
+    else:
+        raise Exception
 
 
 def task_two() -> str:
@@ -138,27 +147,31 @@ def task_two() -> str:
 
     opposite_corners.append({first_corner, next(iter(corners - found))})
     opposite_corners.append(corners - opposite_corners[0])
-    print(opposite_corners)
 
     scales: set[float] = set()
     for c in it.permutations(opposite_corners):
-        for pair1 in it.permutations(c[0]):
-            pair1 = list(pair1)
-            for pair2 in it.permutations(c[1]):
-                pair2 = list(pair2)
-                one_coords = get_coordinates("1", [pair1, pair2], side_length)
-                two_coords = get_coordinates("2", [pair1, pair2], side_length)
-                three_coords = get_coordinates("3", [pair1, pair2], side_length)
+        for reverse in (False, True):
+            pair1 = list(c[0])
+            pair2 = list(c[1])
+            if reverse:
+                pair1 = list(reversed(pair1))
+                pair2 = list(reversed(pair2))
 
-                k = one_coords[0] / 47
-                if (
-                    k * one_coords[1] == 30
-                    and k * two_coords[0] == 29
-                    and k * two_coords[1] == 59
-                    and k * three_coords[0] == 56
-                    and k * three_coords[1] == 35
-                ):
-                    scales.add(k)
+            one_coords = get_coordinates("1", [pair1, pair2], side_length)
+            two_coords = get_coordinates("2", [pair1, pair2], side_length)
+            three_coords = get_coordinates("3", [pair1, pair2], side_length)
+
+            print(one_coords)
+
+            # k = one_coords[0] / 47
+            # if (
+            #     k * one_coords[1] == 30
+            #     and k * two_coords[0] == 29
+            #     and k * two_coords[1] == 59
+            #     and k * three_coords[0] == 56
+            #     and k * three_coords[1] == 35
+            # ):
+            #     scales.add(k)
 
     print("SCALES", scales)
 
@@ -167,6 +180,7 @@ def task_two() -> str:
         if len(node.get_connections()) != 4:
             raise Exception
 
+    return "hi"
     # Try every corner as 0,0
     # We can determine the coordinates of a node based on its position from the corners
 
