@@ -38,8 +38,7 @@ def task_one() -> int:
 
     edges = set(filter(lambda x: x.is_edge(), nodes.values()))
 
-    side_length = (len(edges) // 4) + 2
-    distance = side_length // 2
+    distance = len(edges) // 4
 
     # The middle will be the only one within `distance` of all corners.
     middle = set(nodes.values())
@@ -54,11 +53,8 @@ def task_one() -> int:
             new = found - searched
             searched |= found
 
-        print("b", len(middle))
         middle &= searched
-        print("a", len(middle))
 
-    print(len(corners), len(middle))
     assert len(middle) == 1
 
     return next(iter(middle)).label
