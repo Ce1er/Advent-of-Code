@@ -57,3 +57,19 @@ def task_one():
 
 if __name__ == "__main__":
     print(task_one())
+
+# Idea
+# Work out the "chains"
+# Find every way to place those in a grid
+# Start with the head of longest chain and place somewhere random
+# Recursive call that places next in random location
+# If it is impossible to place it then backtrack
+# Once it has been placed do the same for the next chain
+# If it turns out to be impossible then backtrack
+
+# That would work but still very very slowly
+# I think it is gonna have to be a graph solution
+# Create a graph with all the nodes and connections
+# Then somehow plop that into a 2d grid
+# The example has really nice connections, everything is connected. And actually that is stated in the question, way easier than I thought lol.
+# Find the corners which will be the only with 2 connections and just work your way inwards.
