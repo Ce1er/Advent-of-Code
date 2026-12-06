@@ -185,5 +185,5 @@ def task_two() -> str:
 
 
 if __name__ == "__main__":
-    # print(task_one())
+    print(task_one())
     print(task_two())
