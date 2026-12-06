@@ -1,6 +1,3 @@
-import itertools as it
-
-
 class Node:
     def __init__(self, label) -> None:
         self.connections: set[Node] = set()
@@ -157,10 +154,6 @@ def task_two() -> str:
     opposite_corners.append([first_corner, next(iter(corners - found))])
     opposite_corners.append(list(corners - set(opposite_corners[0])))
 
-    scales: set[float] = set()
-    # FIXME: The flipping corner logic is off
-    # I should probably just make some flip and rotate methods
-
     for r1 in (False, True):
         c = opposite_corners
         if r1:
@@ -187,21 +180,9 @@ def task_two() -> str:
                 and (three_coords[0] - x == 56)
                 and (three_coords[1] - y == 35)
             ):
-                print("hi")
-                return f"{ans_coords[0]-x},{ans_coords[1]-y}"
+                out = f"{ans_coords[0]-x},{ans_coords[1]-y}"
+                return out
 
-    print("SCALES", scales)
-
-    print(len(edges), len(corners), len(nodes))
-    for node in nodes - edges - corners:
-        if len(node.get_connections()) != 4:
-            raise Exception
-
-    return "hi"
-
-
-# Could do it based on distance from sides.
-# Need to determine which corners are diagonal from each other
 
 if __name__ == "__main__":
     # print(task_one())
