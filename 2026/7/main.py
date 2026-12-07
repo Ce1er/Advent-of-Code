@@ -46,8 +46,8 @@ def get_instructions():
     return location_instructions
 
 
-def task_one():
-    return search("SHOVEL", get_instructions())
+def task_one(target: str):
+    return search(target, get_instructions())
 
 
 def sim_sol(target: str):
@@ -111,11 +111,10 @@ def sim_sol(target: str):
                     )
 
     solution = sym.solve(equations)
-    print(solution)
     if len(solution) > 0:
         return solution[symbols[target][0]], solution[symbols[target][1]]
 
 
 if __name__ == "__main__":
-    print(task_one())
+    print(task_one("SHOVEL"))
     print(sim_sol("X"))
