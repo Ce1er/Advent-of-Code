@@ -57,8 +57,10 @@ def sim_sol(target: str):
         for instruction in instructions:
             tokens = instruction.split(" ")
             if l not in symbols:
-                symbols[l] = sym.symbols(l + "i", integer=True), sym.symbols(
-                    l + "j", integer=True
+                symbols[l] = sym.symbols(
+                    l + "i",
+                ), sym.symbols(
+                    l + "j",
                 )
             match tokens[1]:
                 case "at":
@@ -69,12 +71,16 @@ def sim_sol(target: str):
                 case "between":
                     if tokens[4] not in symbols:
                         symbols[tokens[4]] = sym.symbols(
-                            tokens[4] + "i", integer=True
-                        ), sym.symbols(tokens[4] + "j", integer=True)
+                            tokens[4] + "i",
+                        ), sym.symbols(
+                            tokens[4] + "j",
+                        )
                     if tokens[2] not in symbols:
                         symbols[tokens[2]] = sym.symbols(
-                            tokens[2] + "i", integer=True
-                        ), sym.symbols(tokens[2] + "j", integer=True)
+                            tokens[2] + "i",
+                        ), sym.symbols(
+                            tokens[2] + "j",
+                        )
 
                     equations.append(
                         sym.Eq(
@@ -91,8 +97,10 @@ def sim_sol(target: str):
                 case _:
                     if tokens[3] not in symbols:
                         symbols[tokens[3]] = sym.symbols(
-                            tokens[3] + "i", integer=True
-                        ), sym.symbols(tokens[3] + "j", integer=True)
+                            tokens[3] + "i",
+                        ), sym.symbols(
+                            tokens[3] + "j",
+                        )
 
                     offset = list(map(int, tokens[1].split(",")))
                     equations.append(
@@ -102,35 +110,10 @@ def sim_sol(target: str):
                         sym.Eq(symbols[l][1], offset[1] + symbols[tokens[3]][1])
                     )
 
-    has_target = list(
-        filter(
-            lambda x: (symbols[target][0] in x.free_symbols)
-            or (symbols[target][1] in x.free_symbols),
-            equations,
-        )
-    )
-
-    # Assume those are consistent and add on more
-    consistent_eqs = set(has_target)
-    before = -1
-    while before < len(consistent_eqs):
-        before = len(consistent_eqs)
-        print(before)
-        for eq in equations:
-            if eq in consistent_eqs:
-                continue
-
-            tmp = consistent_eqs.copy()
-            tmp.add(eq)
-            if len(solution := sym.solve(tmp)) > 0:
-                print(solution)
-                try:
-                    return solution[symbols[target][0]], solution[symbols[target][1]]
-                except:
-                    pass
-
-                consistent_eqs.add(eq)
-                print(len(consistent_eqs))
+    solution = sym.solve(equations)
+    print(solution)
+    if len(solution) > 0:
+        return solution[symbols[target][0]], solution[symbols[target][1]]
 
 
 if __name__ == "__main__":
