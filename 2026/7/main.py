@@ -102,25 +102,6 @@ def sim_sol(target: str):
                         sym.Eq(symbols[l][1], offset[1] + symbols[tokens[3]][1])
                     )
 
-    # targets = {*symbols[target]}
-    # required_eqs = set()
-    # before = 0
-    # while len(targets) > before:
-    #     before = len(targets)
-    #     for equation in equations:
-    #         add = False
-    #         for var in targets:
-    #             if var in equation.free_symbols:
-    #                 add = True
-    #         if add:
-    #             required_eqs.add(equation)
-    #             for var in equation.free_symbols:
-    #                 targets.add(var)
-    # print(len(targets))
-    # print(len(equations))
-    # print(len(required_eqs))
-    # print(len(get_consistent(set(required_eqs), targets)))
-
     has_target = list(
         filter(
             lambda x: (symbols[target][0] in x.free_symbols)
@@ -128,12 +109,13 @@ def sim_sol(target: str):
             equations,
         )
     )
-    print(has_target)
 
     # Assume those are consistent and add on more
     consistent_eqs = set(has_target)
-    while True:
-        print(len(consistent_eqs))
+    before = -1
+    while before < len(consistent_eqs):
+        before = len(consistent_eqs)
+        print(before)
         for eq in equations:
             if eq in consistent_eqs:
                 continue
@@ -141,39 +123,14 @@ def sim_sol(target: str):
             tmp = consistent_eqs.copy()
             tmp.add(eq)
             if len(solution := sym.solve(tmp)) > 0:
-                if (x := solution.get(symbols[target][0]) is not None) and (
-                    y := solution.get(symbols[target][1]) is not None
-                ):
-                    return x, y
+                print(solution)
+                try:
+                    return solution[symbols[target][0]], solution[symbols[target][1]]
+                except:
+                    pass
 
                 consistent_eqs.add(eq)
-                break
-        else:
-            break
-
-    print("CE", len(consistent_eqs))
-
-    solution = sym.solve(consistent_eqs)
-    print(solution)
-    return solution[symbols[target][0]], solution[symbols[target][1]]
-
-
-def get_consistent(equations, targets):
-    print("Called ", len(equations))
-    if len(equations) == 0:
-        return set()
-
-    if len(sym.solve(equations, targets)) > 0:
-        return set(equations)
-
-    arr = list(equations)
-    return get_consistent(arr[len(arr) // 2 :], targets) | get_consistent(
-        arr[: len(arr) // 2], targets
-    )
-
-
-def are_consistent(equations, targets):
-    return len(sym.solve(equations, targets)) >= 0
+                print(len(consistent_eqs))
 
 
 if __name__ == "__main__":
