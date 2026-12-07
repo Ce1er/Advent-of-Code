@@ -69,7 +69,7 @@ def task_two():
                     offset = list(map(int, tokens[1].split(",")))
                     if coords is not None:
                         locations[l] = coords[0] + offset[0], coords[1] + offset[1]
-                    elif (c := locations.get(l)) is not None:
+                    if (c := locations.get(l)) is not None:
                         locations[tokens[3]] = (
                             c[0] - offset[0],
                             c[1] - offset[1],
@@ -83,9 +83,9 @@ def task_two():
                     c3 = locations.get(tokens[4])
                     if c1 is not None and c3 is not None:
                         locations[l] = (c1[0] + c3[0]) // 2, (c1[1] + c3[1]) // 2
-                    elif c1 is not None and (c2 := locations.get(l)) is not None:
+                    if c1 is not None and (c2 := locations.get(l)) is not None:
                         locations[tokens[4]] = 2 * c2[0] - c1[0], 2 * c2[1] - c1[1]
-                    elif c3 is not None and (c2 := locations.get(l)) is not None:
+                    if c3 is not None and (c2 := locations.get(l)) is not None:
                         locations[tokens[2]] = c2[0] - 2 * c3[0], c2[1] - 2 * c3[0]
 
     print(len(locations))
