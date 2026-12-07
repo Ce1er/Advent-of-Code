@@ -86,12 +86,11 @@ def task_two():
                     if c1 is not None and (c2 := locations.get(l)) is not None:
                         locations[tokens[4]] = 2 * c2[0] - c1[0], 2 * c2[1] - c1[1]
                     if c3 is not None and (c2 := locations.get(l)) is not None:
-                        locations[tokens[2]] = c2[0] - 2 * c3[0], c2[1] - 2 * c3[0]
+                        locations[tokens[2]] = (2 * c2[0] - c3[0]), (2 * c2[1] - c3[1])
 
-    print(len(locations))
+    return locations["X"]
 
 
 if __name__ == "__main__":
     print(task_one())
     print(task_two())
-
