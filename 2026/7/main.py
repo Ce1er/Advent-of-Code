@@ -1,3 +1,8 @@
+from os import wait
+
+import sympy as sym
+
+
 def search(
     location: str, location_instructions: dict[str, list[str]]
 ) -> tuple[int, int]:
@@ -47,50 +52,57 @@ def task_one():
     return search("SHOVEL", get_instructions())
 
 
-def task_two():
-    locations: dict[str, tuple[int, int]] = {}
+def sim_sol():
+    equations = []
     for l, instructions in get_instructions().items():
         for instruction in instructions:
             tokens = instruction.split(" ")
-            if tokens[1] == "at":
-                coords = tuple(map(int, tokens[2].split(",")))
-                assert len(coords) == 2
-                locations[l] = coords
-
-    before = 0
-    while "X" not in locations and len(locations) > before:
-        before = len(locations)
-        for l, instructions in get_instructions().items():
-            for instruction in instructions:
-                tokens = instruction.split(" ")
-                if tokens[2] == "from":
-                    coords = locations.get(tokens[3])
-
-                    offset = list(map(int, tokens[1].split(",")))
-                    if coords is not None:
-                        locations[l] = coords[0] + offset[0], coords[1] + offset[1]
-                    if (c := locations.get(l)) is not None:
-                        locations[tokens[3]] = (
-                            c[0] - offset[0],
-                            c[1] - offset[1],
+            match tokens[1]:
+                case "at":
+                    coords = tuple(map(int, tokens[2].split(",")))
+                    assert len(coords) == 2
+                    equations.append(
+                        sym.Eq(sym.symbols(l + "i", integer=True), coords[0])
+                    )
+                    equations.append(
+                        sym.Eq(sym.symbols(l + "j", integer=True), coords[1])
+                    )
+                case "between":
+                    equations.append(
+                        sym.Eq(
+                            sym.symbols(tokens[4] + "i", integer=True)
+                            - sym.symbols(l + "i", integer=True),
+                            sym.symbols(l + "i", integer=True)
+                            - sym.symbols(tokens[2] + "i", integer=True),
                         )
+                    )
+                    equations.append(
+                        sym.Eq(
+                            sym.symbols(tokens[4] + "j", integer=True)
+                            - sym.symbols(l + "j", integer=True),
+                            sym.symbols(l + "j", integer=True)
+                            - sym.symbols(tokens[2] + "j", integer=True),
+                        )
+                    )
+                case _:
+                    offset = list(map(int, tokens[1].split(",")))
+                    equations.append(
+                        sym.Eq(
+                            sym.symbols(l + "i", integer=True),
+                            offset[0] + sym.symbols(tokens[3] + "i", integer=True),
+                        )
+                    )
+                    equations.append(
+                        sym.Eq(
+                            sym.symbols(l + "j", integer=True),
+                            offset[1] + sym.symbols(tokens[3] + "j", integer=True),
+                        )
+                    )
 
-        for l, instructions in get_instructions().items():
-            for instruction in instructions:
-                tokens = instruction.split(" ")
-                if tokens[1] == "between":
-                    c1 = locations.get(tokens[2])
-                    c3 = locations.get(tokens[4])
-                    if c1 is not None and c3 is not None:
-                        locations[l] = (c1[0] + c3[0]) // 2, (c1[1] + c3[1]) // 2
-                    if c1 is not None and (c2 := locations.get(l)) is not None:
-                        locations[tokens[4]] = 2 * c2[0] - c1[0], 2 * c2[1] - c1[1]
-                    if c3 is not None and (c2 := locations.get(l)) is not None:
-                        locations[tokens[2]] = (2 * c2[0] - c3[0]), (2 * c2[1] - c3[1])
-
-    return locations["X"]
+    print(len(equations))
+    return sym.solve(equations, sym.symbols("Xi,Xj"))
 
 
 if __name__ == "__main__":
     print(task_one())
-    print(task_two())
+    print(sim_sol())
