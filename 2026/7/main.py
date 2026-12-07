@@ -1,5 +1,3 @@
-from os import wait
-
 import sympy as sym
 
 
@@ -52,57 +50,62 @@ def task_one():
     return search("SHOVEL", get_instructions())
 
 
-def sim_sol():
+def sim_sol(target: str):
     equations = []
+    symbols: dict[str, tuple] = {}
     for l, instructions in get_instructions().items():
         for instruction in instructions:
             tokens = instruction.split(" ")
+            if l not in symbols:
+                symbols[l] = sym.symbols(l + "i", integer=True), sym.symbols(
+                    l + "j", integer=True
+                )
             match tokens[1]:
                 case "at":
                     coords = tuple(map(int, tokens[2].split(",")))
                     assert len(coords) == 2
-                    equations.append(
-                        sym.Eq(sym.symbols(l + "i", integer=True), coords[0])
-                    )
-                    equations.append(
-                        sym.Eq(sym.symbols(l + "j", integer=True), coords[1])
-                    )
+                    equations.append(sym.Eq(symbols[l][0], coords[0]))
+                    equations.append(sym.Eq(symbols[l][1], coords[1]))
                 case "between":
+                    if tokens[4] not in symbols:
+                        symbols[tokens[4]] = sym.symbols(
+                            tokens[4] + "i", integer=True
+                        ), sym.symbols(tokens[4] + "j", integer=True)
+                    if tokens[2] not in symbols:
+                        symbols[tokens[2]] = sym.symbols(
+                            tokens[2] + "i", integer=True
+                        ), sym.symbols(tokens[2] + "j", integer=True)
+
                     equations.append(
                         sym.Eq(
-                            sym.symbols(tokens[4] + "i", integer=True)
-                            - sym.symbols(l + "i", integer=True),
-                            sym.symbols(l + "i", integer=True)
-                            - sym.symbols(tokens[2] + "i", integer=True),
+                            symbols[tokens[4]][0] - symbols[l][0],
+                            symbols[l][0] - symbols[tokens[2]][0],
                         )
                     )
                     equations.append(
                         sym.Eq(
-                            sym.symbols(tokens[4] + "j", integer=True)
-                            - sym.symbols(l + "j", integer=True),
-                            sym.symbols(l + "j", integer=True)
-                            - sym.symbols(tokens[2] + "j", integer=True),
+                            symbols[tokens[4]][1] - symbols[l][1],
+                            symbols[l][1] - symbols[tokens[2]][1],
                         )
                     )
                 case _:
+                    if tokens[3] not in symbols:
+                        symbols[tokens[3]] = sym.symbols(
+                            tokens[3] + "i", integer=True
+                        ), sym.symbols(tokens[3] + "j", integer=True)
+
                     offset = list(map(int, tokens[1].split(",")))
                     equations.append(
-                        sym.Eq(
-                            sym.symbols(l + "i", integer=True),
-                            offset[0] + sym.symbols(tokens[3] + "i", integer=True),
-                        )
+                        sym.Eq(symbols[l][0], offset[0] + symbols[tokens[3]][0])
                     )
                     equations.append(
-                        sym.Eq(
-                            sym.symbols(l + "j", integer=True),
-                            offset[1] + sym.symbols(tokens[3] + "j", integer=True),
-                        )
+                        sym.Eq(symbols[l][1], offset[1] + symbols[tokens[3]][1])
                     )
 
-    print(len(equations))
-    return sym.solve(equations, sym.symbols("Xi,Xj"))
+    solution = sym.solve(equations)
+    return solution[symbols[target][0]], solution[symbols[target][1]]
 
 
 if __name__ == "__main__":
     print(task_one())
-    print(sim_sol())
+    print(sim_sol("SHOVEL"))
