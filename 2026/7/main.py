@@ -102,7 +102,20 @@ def sim_sol(target: str):
                         sym.Eq(symbols[l][1], offset[1] + symbols[tokens[3]][1])
                     )
 
-    solution = sym.solve(equations)
+    targets = {*symbols[target]}
+    before = 0
+    while len(targets) > before:
+        before = len(targets)
+        for equation in equations:
+            add = False
+            for var in targets:
+                if var in equation.free_symbols:
+                    add = True
+            if add:
+                for var in equation.free_symbols:
+                    targets.add(var)
+
+    solution = sym.solve(equations, targets)
     return solution[symbols[target][0]], solution[symbols[target][1]]
 
 
