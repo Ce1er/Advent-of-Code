@@ -25,8 +25,9 @@ def task_one(start_seed: str, start: int, length: int):
 
 def get_n_for_index(index: int, len_start_seed: int):
     index += 1
-    n = 1
-    while len_start_seed + (n * (n + 1)) / 2 < index:
+    target = 2 * (index - len_start_seed)
+    n = int(target**0.5)
+    while (n * (n + 1)) < target:
         n += 1
     return n
 
