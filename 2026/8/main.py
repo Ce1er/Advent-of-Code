@@ -18,9 +18,37 @@ def read_input() -> dict[str, str]:
     return output
 
 
-def create_password(start_seed: str, start: int, length: int):
+def task_one(start_seed: str, start: int, length: int):
     seed = create_seed(start_seed, start + length)
     return seed[start - 1 : start - 1 + length]
+
+
+def get_n_for_index(index: int, len_start_seed: int):
+    index += 1
+    n = 1
+    while len_start_seed + (n * (n + 1)) / 2 < index:
+        n += 1
+    return n
+
+
+def get_char(start_seed: str, index):
+    if index < len(start_seed):
+        return start_seed[index]
+
+    n = get_n_for_index(index, len(start_seed))
+    n_before = n - 1
+    start_group = len(start_seed) + (n_before * (n_before + 1)) // 2
+    position = index - start_group
+    flipped_position = n - 1 - position
+
+    return get_char(start_seed, n + flipped_position - 1)
+
+
+def task_two(start_seed: str, start: int, length: int):
+    out = ""
+    for i in range(start, start + length):
+        out += get_char(start_seed, i - 1)
+    return out
 
 
 def main():
@@ -28,8 +56,8 @@ def main():
     seed = args["Seed"]
     start = int(args["Password start"])
     length = int(args["Password length"])
-    print(create_password(seed, start, length))
-    # print(create_password(seed, start + 100000000000000, length))
+    print(task_one(seed, start, length))
+    print(task_two(seed, start + 100000000000000, length))
 
 
 if __name__ == "__main__":
