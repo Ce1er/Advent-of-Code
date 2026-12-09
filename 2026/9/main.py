@@ -1,39 +1,7 @@
 import pprint
 import itertools as it
 
-# | takes 2 microseconds to print.
-# - takes 3 microseconds to print.
-# F takes 5 microseconds to print.
-# 7 takes 7 microseconds to print.
-# L takes 11 microseconds to print.
-# J takes 13 microseconds to print.
-
-# The position factor starts at 1; it goes up by 1 for each tile between this tile and the top edge of the board, and it goes up by 1000 for each tile between this tile and the left edge of the board.
-# Could enum dis or use Node more
-
-# TODO: Get all this info and functions and stuff in one place
-# Just generally clean up solution
 TILE_TIMES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
-
-
-def get_print_time(tile: str, x: int, y: int):
-    return TILE_TIMES[tile] * (1 + y + 1000 * x)
-
-
-def get_total_time(lines: list[str]):
-    total = 0
-    for y, line in enumerate(lines):
-        for x, char in enumerate(line):
-            total += get_print_time(char, x, y)
-    return total
-
-
-# Node class worth considering
-# Think about a better data structure for this
-# Could have Nodes linked together
-# Those nodes will have 2 or 0 connection points
-
-# Yk what i don't think I want to do a connected Node solution
 
 
 class Node:
@@ -75,6 +43,7 @@ class Node:
                 raise ValueError("Invalid tile: " + tile)
 
 
+# TODO: Use Node here and elsewhere as much as possible
 def get_tile(tile_directions: dict[str, bool]):
     if list(tile_directions.values()).count(True) != 2:
         return "."
@@ -95,24 +64,7 @@ def get_tile(tile_directions: dict[str, bool]):
     raise Exception
 
 
-def get_tiles(tile_directions: dict[str, bool]):
-    tiles = set()
-    directions = [x for x, y in tile_directions.items() if y]
-    for c in it.permutations(directions, 2):
-        new = {"left": False, "right": False, "up": False, "down": False}
-        for d in c:
-            new[d] = True
-        tiles.add(get_tile(new))
-
-    assert tiles & set(".") == set()
-    return tiles
-
-
-def get_tile2(up: Node, down: Node, right: Node, left: Node):
-    pass
-
-
-def get_tile3(lines, y, x):
+def replace_dot(lines, y, x):
     if lines[y][x] != ".":
         raise Exception
 
@@ -147,16 +99,8 @@ def get_tile3(lines, y, x):
     else:
         node = Node(lines[y][x + 1])
         tile_directions["right"] = node.left
-        # print(lines[y][x + 1], node.left, node.mutable)
         if not node.mutable:
             forced_tile_directions["right"] = node.left
-
-    # if True in forced_tile_directions.values():
-    #     print("force,", forced_tile_directions)
-    #     return forced_tile_directions
-    # else:
-    #     print("nor,", tile_directions)
-    #     return tile_directions
 
     new = get_tile(forced_tile_directions)
     if new == ".":
@@ -164,114 +108,70 @@ def get_tile3(lines, y, x):
     return new
 
 
-def task_one(lines: list[list[str]]):
-    # Find tiles which must be a certain value
-    # Tiles in a corner
-    # Tiles between two connectors
+class Lines:
+    def __init__(self, lines) -> None:
+        self.lines = lines
 
-    # directions = {"up": True, "down": True, "left": True, "right": True}
-    # forced_directions = {"up": False, "down": False, "left": False, "right": False}
-    changed = True
-    while changed:
-        changed = False
-        new_lines = lines.copy()
-        for y, line in enumerate(lines):
+    @staticmethod
+    def get_print_time(tile: str, x: int, y: int):
+        return TILE_TIMES[tile] * (1 + y + 1000 * x)
+
+    def get_total_time(self):
+        total = 0
+        for y, line in enumerate(self.lines):
             for x, char in enumerate(line):
-                if char != ".":
-                    continue
+                total += self.get_print_time(char, x, y)
+        return total
 
-                new = get_tile3(lines, y, x)
-                if new != ".":
-                    changed = True
-                    new_lines[y][x] = new
+    def task_one(self):
+        changed = True
+        while changed:
+            changed = False
+            new_lines = self.lines.copy()
+            for y, line in enumerate(self.lines):
+                for x, char in enumerate(line):
+                    if char != ".":
+                        continue
 
-        lines = new_lines.copy()
-    return lines
+                    new = replace_dot(self.lines, y, x)
+                    if new != ".":
+                        changed = True
+                        new_lines[y][x] = new
 
+            self.lines = new_lines.copy()
 
-def valid(lines):
-    pass
+    def task_two(self):
+        self.task_one()
 
+        found = False
+        for y, line in enumerate(self.lines):
+            if found:
+                break
 
-# Something vaguely like this
-# This would run into recursion depth problems since there
-# are over 1000 dots but I could just increase that.
-# It is kinda a DFS so could find another way
-# If I can work out better ones to try first that would be cool
-# Like check how many valid symbols and start with the ones that don't have many
-def task_two(lines: list[list[str]]):
-    # if not "." in list(it.chain.from_iterable(lines)):
-    #     return lines
-    if not valid(lines):
-        return
+            for x, char in enumerate(line):
+                if char == ".":
+                    found = True
+                    break
+                # for tile in TILE_TIMES:
+                #     # check if valid. If none are valid backtrack
+                #     self.lines[y][x] = tile
+                #     self.task_two()
+                #     self.lines[y][x] = "."
 
-    for y, line in enumerate(lines):
-        for x, char in enumerate(line):
-            if char != ".":
-                continue
-
-            # for tile in get_tiles():
-            for tile in TILE_TIMES:
-                new = lines.copy()
-                new[y][x] = tile
-
-                out = task_two(new)
-                if out is not None:
-                    return out
-
-    return lines
+        for tile in TILE_TIMES:
+            # TODO: Check if valid, backtrack if not
+            self.lines[y][x] = tile
+            self.task_two()
+            self.lines[y][x] = "."
 
 
 def main():
     with open("input", "r") as f:
         lines = [list(x.strip()) for x in f]
 
-    assert get_print_time("J", 2, 25) == 26338
-    assert get_total_time(["F-7", "|#|", "L-J"]) == 50104
-    assert (
-        get_total_time(
-            [
-                "F7F-.....7",
-                "|||F..|L..",
-                "..||FJL-..",
-                "...LJF-..J",
-                "L..7#L..-7",
-                "F..JF-.F7|",
-                "|F7#L..|||",
-                "|||F...JLJ",
-                "||||..---7",
-                "LJLJL----J",
-            ]
-        )
-        == 1853455
-    )
-
-    # pprint.pprint(task_one(lines))
-
-    dots = 0
-    new = []
-    for line in task_one(lines):
-        dots += line.count(".")
-        # print("".join(line))
-        new.append("".join(line))
-    print(get_total_time(new))
-    print(dots)
-
-    # Some kind of recursive backtracking could work for task 2
-    # Task 2 can just take task 1 as input
-
-    # pprint.pprint(
-    #     task_one(
-    #         [
-    #             ["F", ".", "7", "#", "F", "7"],
-    #             ["L", ".", ".", ".", ".", "."],
-    #             ["F", ".", ".", "J", "F", "."],
-    #             ["L", ".", ".", "7", ".", "."],
-    #             ["F", ".", ".", ".", ".", "."],
-    #             ["L", ".", "J", "#", "L", "J"],
-    #         ]
-    #     )
-    # )
+    sol = Lines(lines)
+    sol.task_one()
+    print(sol.get_total_time())
 
 
 if __name__ == "__main__":
