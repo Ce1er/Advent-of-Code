@@ -108,9 +108,26 @@ def replace_dot(lines, y, x):
     return new
 
 
+def get_tiles(left, right, up, down):
+    tile_directions = {
+        "up": up.down,
+        "down": down.up,
+        "left": left.right,
+        "right": right.left,
+    }
+
+    directions = [k for k, v in tile_directions.items() if v]
+    for c in it.permutations(directions, 2):
+        d = {"up": False, "down": False, "left": False, "right": False}
+        for v in c:
+            d[v] = True
+        yield get_tile(d)
+
+
 class Lines:
     def __init__(self, lines) -> None:
         self.lines = lines
+        print(lines)
 
     @staticmethod
     def get_print_time(tile: str, x: int, y: int):
@@ -140,29 +157,81 @@ class Lines:
 
             self.lines = new_lines.copy()
 
+    def num_dots(self):
+        num_dots = 0
+        for line in self.lines:
+            for char in line:
+                if char == ".":
+                    num_dots += 1
+        return num_dots
+
     def task_two(self):
         self.task_one()
 
         found = False
+        coords = [-1, -1]
         for y, line in enumerate(self.lines):
             if found:
                 break
 
             for x, char in enumerate(line):
                 if char == ".":
+                    coords = [y, x]
                     found = True
                     break
-                # for tile in TILE_TIMES:
-                #     # check if valid. If none are valid backtrack
-                #     self.lines[y][x] = tile
-                #     self.task_two()
-                #     self.lines[y][x] = "."
 
-        for tile in TILE_TIMES:
-            # TODO: Check if valid, backtrack if not
-            self.lines[y][x] = tile
-            self.task_two()
-            self.lines[y][x] = "."
+        # TODO: Check for "loops". The circuit must be fully connected.
+        if not found:
+            # We done
+            print("DONE")
+            print(self.num_dots())
+            return 1
+
+        if coords[0] > 0:
+            up = Node(self.lines[coords[0] - 1][coords[1]])
+        else:
+            up = Node("#")
+
+        if coords[0] < len(self.lines) - 1:
+            down = Node(self.lines[coords[0] + 1][coords[1]])
+        else:
+            down = Node("#")
+
+        if coords[1] > 0:
+            left = Node(self.lines[coords[0]][coords[1] - 1])
+        else:
+            left = Node("#")
+
+        if coords[1] < len(self.lines) - 1:
+            right = Node(self.lines[coords[0]][coords[1] + 1])
+        else:
+            right = Node("#")
+
+        for tile in get_tiles(left, right, up, down):
+            print(
+                "Trying ",
+                coords,
+                tile,
+                "(was " + self.lines[coords[0]][coords[1]] + ")",
+            )
+            print("Was:", self.num_dots(), self.lines[coords[0]][coords[1]])
+            self.lines[coords[0]][coords[1]] = tile
+            print("Is:", self.num_dots(), self.lines[coords[0]][coords[1]])
+            code = self.task_two()
+            print("After:", self.num_dots(), self.lines[coords[0]][coords[1]])
+            if code == 0:
+                self.lines[coords[0]][coords[1]] = "."
+            else:
+                return 1
+
+        return 0
+
+    def __str__(self) -> str:
+        out = ""
+        for line in self.lines:
+            out += "".join(line)
+            out += "\n"
+        return out.strip()
 
 
 def main():
@@ -172,6 +241,12 @@ def main():
     sol = Lines(lines)
     sol.task_one()
     print(sol.get_total_time())
+
+    code = sol.task_two()
+    assert code == 1
+    # print(sol.lines)
+    print(sol.get_total_time())
+    print(sol)
 
 
 if __name__ == "__main__":
