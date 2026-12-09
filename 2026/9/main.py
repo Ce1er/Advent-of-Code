@@ -5,12 +5,14 @@ TILE_TIMES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
 
 
 class Node:
-    def __init__(self, tile: str) -> None:
+    def __init__(self, tile: str, y=None, x=None) -> None:
         self.up = False
         self.down = False
         self.left = False
         self.right = False
         self.mutable = False
+        self.x = x
+        self.y = y
 
         match tile:
             case "|":
@@ -41,6 +43,18 @@ class Node:
                 self.left = True
             case _:
                 raise ValueError("Invalid tile: " + tile)
+
+    def get_coords(self):
+        if self.x is None or self.y is None:
+            return None
+
+        return [self.y, self.x]
+
+    def __hash__(self) -> int:
+        return hash((self.x, self.y))
+
+    def __eq__(self, other):
+        return hash(self) == hash(other)
 
 
 # TODO: Use Node here and elsewhere as much as possible
@@ -165,6 +179,46 @@ class Lines:
                     num_dots += 1
         return num_dots
 
+    def is_connected(self):
+        start = [0, 0]
+        coords = start.copy()
+        nodes = set()
+        nodes.add(Node(self.lines[coords[0]][coords[1]], coords[0], coords[1]))
+        new = nodes.copy()
+        while len(new) > 0:
+            print(len(nodes), len(new))
+            to_add = set()
+            for node in new:
+                if node.right:
+                    coords = node.get_coords()
+                    coords[1] += 1
+                    to_add.add(
+                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    )
+                if node.left:
+                    coords = node.get_coords()
+                    coords[1] -= 1
+                    to_add.add(
+                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    )
+                if node.up:
+                    coords = node.get_coords()
+                    coords[0] -= 1
+                    to_add.add(
+                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    )
+                if node.up:
+                    coords = node.get_coords()
+                    coords[0] += 1
+                    to_add.add(
+                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    )
+
+            new = to_add - nodes
+            nodes |= to_add
+
+        return len(nodes) == len(self.lines) * len(self.lines[0])
+
     def task_two(self):
         self.task_one()
 
@@ -184,8 +238,14 @@ class Lines:
         if not found:
             # We done
             print("DONE")
-            print(self.num_dots())
-            return 1
+            if not self.is_connected():
+                print("But not connected")
+                return 0
+            else:
+                print("And connected")
+                return 1
+            # print(self.num_dots())
+            # return 1
 
         if coords[0] > 0:
             up = Node(self.lines[coords[0] - 1][coords[1]])
@@ -221,10 +281,14 @@ class Lines:
             print("After:", self.num_dots(), self.lines[coords[0]][coords[1]])
             if code == 0:
                 self.lines[coords[0]][coords[1]] = "."
+                print("Backtrack")
             else:
                 return 1
 
-        return 0
+        if not self.is_connected() or self.num_dots() > 0:
+            return 0
+        else:
+            return 1
 
     def __str__(self) -> str:
         out = ""
