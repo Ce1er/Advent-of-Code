@@ -33,6 +33,8 @@ def get_total_time(lines: list[str]):
 # Could have Nodes linked together
 # Those nodes will have 2 or 0 connection points
 
+# Yk what i don't think I want to do a connected Node solution
+
 
 class Node:
     def __init__(self, tile: str) -> None:
@@ -93,8 +95,67 @@ def get_tile(tile_directions: dict[str, bool]):
     raise Exception
 
 
+def get_tiles(tile_directions: dict[str, bool]):
+    tiles = []
+    if tile_directions["left"] and tile_directions["right"]:
+        tiles.append("-")
+    if tile_directions["up"] and tile_directions["down"]:
+        tiles.append("|")
+    if tile_directions["right"] and tile_directions["down"]:
+        tiles.append("F")
+    if tile_directions["left"] and tile_directions["down"]:
+        tiles.append("7")
+    if tile_directions["up"] and tile_directions["right"]:
+        tiles.append("L")
+    if tile_directions["up"] and tile_directions["left"]:
+        tiles.append("J")
+    return tiles
+
+
 def get_tile2(up: Node, down: Node, right: Node, left: Node):
     pass
+
+
+def get_directions(lines, y, x):
+    tile_directions = {"up": True, "down": True, "left": True, "right": True}
+    forced_tile_directions = {"up": False, "down": False, "left": False, "right": False}
+    if y == 0:
+        tile_directions["up"] = False
+    else:
+        node = Node(lines[y - 1][x])
+        tile_directions["up"] = node.down
+        if not node.mutable:
+            forced_tile_directions["up"] = node.down
+
+    if y == len(lines) - 1:
+        tile_directions["down"] = False
+    else:
+        node = Node(lines[y + 1][x])
+        tile_directions["down"] = node.up
+        if not node.mutable:
+            forced_tile_directions["down"] = node.up
+
+    if x == 0:
+        tile_directions["left"] = False
+    else:
+        node = Node(lines[y][x - 1])
+        tile_directions["left"] = node.right
+        if not node.mutable:
+            forced_tile_directions["left"] = node.right
+
+    if x == len(lines[y]) - 1:
+        tile_directions["right"] = False
+    else:
+        node = Node(lines[y][x + 1])
+        tile_directions["right"] = node.left
+        # print(lines[y][x + 1], node.left, node.mutable)
+        if not node.mutable:
+            forced_tile_directions["right"] = node.left
+
+    if True in forced_tile_directions.values():
+        return forced_tile_directions
+    else:
+        return tile_directions
 
 
 def task_one(lines: list[list[str]]):
@@ -107,7 +168,6 @@ def task_one(lines: list[list[str]]):
     changed = True
     while changed:
         changed = False
-        print("ITER")
         new_lines = lines.copy()
         for y, line in enumerate(lines):
             for x, char in enumerate(line):
@@ -188,14 +248,12 @@ def task_two(lines: list[list[str]]):
             if char != ".":
                 continue
 
-            new = lines.copy()
-            # For all valid symbols
-            # If there are no valid symbols then return None
-            new[y][x] = "-"
+            for tile in get_tiles():
+                new = lines.copy()
 
-            out = task_two(new)
-            if out is not None:
-                return out
+                out = task_two(new)
+                if out is not None:
+                    return out
 
     return lines
 
