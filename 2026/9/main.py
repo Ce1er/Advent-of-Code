@@ -1,4 +1,5 @@
 import pprint
+import itertools as it
 
 # | takes 2 microseconds to print.
 # - takes 3 microseconds to print.
@@ -8,7 +9,10 @@ import pprint
 # J takes 13 microseconds to print.
 
 # The position factor starts at 1; it goes up by 1 for each tile between this tile and the top edge of the board, and it goes up by 1000 for each tile between this tile and the left edge of the board.
+# Could enum dis or use Node more
 
+# TODO: Get all this info and functions and stuff in one place
+# Just generally clean up solution
 TILE_TIMES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
 
 
@@ -169,6 +173,33 @@ def task_one(lines: list[list[str]]):
     return lines
 
 
+# Something vaguely like this
+# This would run into recursion depth problems since there
+# are over 1000 dots but I could just increase that.
+# It is kinda a DFS so could find another way
+# If I can work out better ones to try first that would be cool
+# Like check how many valid symbols and start with the ones that don't have many
+def task_two(lines: list[list[str]]):
+    # if not "." in list(it.chain.from_iterable(lines)):
+    #     return lines
+
+    for y, line in enumerate(lines):
+        for x, char in enumerate(line):
+            if char != ".":
+                continue
+
+            new = lines.copy()
+            # For all valid symbols
+            # If there are no valid symbols then return None
+            new[y][x] = "-"
+
+            out = task_two(new)
+            if out is not None:
+                return out
+
+    return lines
+
+
 def main():
     with open("input", "r") as f:
         lines = [list(x.strip()) for x in f]
@@ -195,11 +226,17 @@ def main():
 
     # pprint.pprint(task_one(lines))
 
+    dots = 0
     new = []
     for line in task_one(lines):
+        dots += line.count(".")
         # print("".join(line))
         new.append("".join(line))
     print(get_total_time(new))
+    print(dots)
+
+    # Some kind of recursive backtracking could work for task 2
+    # Task 2 can just take task 1 as input
 
     # pprint.pprint(
     #     task_one(
