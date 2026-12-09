@@ -116,7 +116,10 @@ def get_tile2(up: Node, down: Node, right: Node, left: Node):
     pass
 
 
-def get_directions(lines, y, x):
+def get_tile3(lines, y, x):
+    if lines[y][x] != ".":
+        raise Exception
+
     tile_directions = {"up": True, "down": True, "left": True, "right": True}
     forced_tile_directions = {"up": False, "down": False, "left": False, "right": False}
     if y == 0:
@@ -152,10 +155,17 @@ def get_directions(lines, y, x):
         if not node.mutable:
             forced_tile_directions["right"] = node.left
 
-    if True in forced_tile_directions.values():
-        return forced_tile_directions
-    else:
-        return tile_directions
+    # if True in forced_tile_directions.values():
+    #     print("force,", forced_tile_directions)
+    #     return forced_tile_directions
+    # else:
+    #     print("nor,", tile_directions)
+    #     return tile_directions
+
+    new = get_tile(forced_tile_directions)
+    if new == ".":
+        new = get_tile(tile_directions)
+    return new
 
 
 def task_one(lines: list[list[str]]):
@@ -163,8 +173,8 @@ def task_one(lines: list[list[str]]):
     # Tiles in a corner
     # Tiles between two connectors
 
-    directions = {"up": True, "down": True, "left": True, "right": True}
-    forced_directions = {"up": False, "down": False, "left": False, "right": False}
+    # directions = {"up": True, "down": True, "left": True, "right": True}
+    # forced_directions = {"up": False, "down": False, "left": False, "right": False}
     changed = True
     while changed:
         changed = False
@@ -174,61 +184,11 @@ def task_one(lines: list[list[str]]):
                 if char != ".":
                     continue
 
-                tile_directions = directions.copy()
-                forced_tile_directions = forced_directions.copy()
-
-                if y == 0:
-                    tile_directions["up"] = False
-                else:
-                    node = Node(lines[y - 1][x])
-                    tile_directions["up"] = node.down
-                    if not node.mutable:
-                        forced_tile_directions["up"] = node.down
-
-                if y == len(lines) - 1:
-                    tile_directions["down"] = False
-                else:
-                    node = Node(lines[y + 1][x])
-                    tile_directions["down"] = node.up
-                    if not node.mutable:
-                        forced_tile_directions["down"] = node.up
-
-                if x == 0:
-                    tile_directions["left"] = False
-                else:
-                    node = Node(lines[y][x - 1])
-                    tile_directions["left"] = node.right
-                    if not node.mutable:
-                        forced_tile_directions["left"] = node.right
-
-                if x == len(line) - 1:
-                    tile_directions["right"] = False
-                else:
-                    node = Node(lines[y][x + 1])
-                    tile_directions["right"] = node.left
-                    print(lines[y][x + 1], node.left, node.mutable)
-                    if not node.mutable:
-                        forced_tile_directions["right"] = node.left
-
-                # TODO: This mostly works but the mutability of the adjacent node matters
-                # This doesn't work for connecting two nodes together e.g. F.J to F-J
-
-                if x == 1 and y == 0:
-                    print(y, x, tile_directions, forced_tile_directions)
-                new = get_tile(forced_tile_directions)
-                if new == ".":
-                    new = get_tile(tile_directions)
-                # print(x, y, tile_directions, new)
+                new = get_tile3(lines, y, x)
                 if new != ".":
                     changed = True
-                    print()
-                    print(y, x, new)
-                    print(tile_directions)
                     new_lines[y][x] = new
 
-        # if lines == new_lines:
-        #     break
-        #
         lines = new_lines.copy()
     return lines
 
