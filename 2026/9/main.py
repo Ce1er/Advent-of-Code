@@ -1,3 +1,5 @@
+import pprint
+
 # | takes 2 microseconds to print.
 # - takes 3 microseconds to print.
 # F takes 5 microseconds to print.
@@ -22,16 +24,129 @@ def get_total_time(lines: list[str]):
     return total
 
 
-def task_one(lines: list[str]):
-    changed = True
-    while changed:
-        pass
-        # Find tiles which must be a certain value
+# Node class worth considering
+# Think about a better data structure for this
+# Could have Nodes linked together
+# Those nodes will have 2 or 0 connection points
+
+
+class Node:
+    def __init__(self, tile: str) -> None:
+        self.up = False
+        self.down = False
+        self.left = False
+        self.right = False
+        self.mutable = False
+
+        match tile:
+            case "|":
+                self.up = True
+                self.down = True
+            case "-":
+                self.left = True
+                self.right = True
+            case "F":
+                self.down = True
+                self.right = True
+            case "7":
+                self.down = True
+                self.left = True
+            case "L":
+                self.up = True
+                self.right = True
+            case "J":
+                self.up = True
+                self.left = True
+            case "#":
+                pass
+            case ".":
+                self.mutable = True
+                self.up = True
+                self.down = True
+                self.right = True
+                self.left = True
+            case _:
+                raise ValueError("Invalid tile: " + tile)
+
+
+def get_tile(tile_directions: dict[str, bool]):
+    if list(tile_directions.values()).count(True) != 2:
+        return "."
+
+    if tile_directions["left"] and tile_directions["right"]:
+        return "-"
+    if tile_directions["up"] and tile_directions["down"]:
+        return "|"
+    if tile_directions["right"] and tile_directions["down"]:
+        return "F"
+    if tile_directions["left"] and tile_directions["down"]:
+        return "7"
+    if tile_directions["up"] and tile_directions["right"]:
+        return "L"
+    if tile_directions["up"] and tile_directions["left"]:
+        return "J"
+
+    raise Exception
+
+
+def task_one(lines: list[list[str]]):
+    # Find tiles which must be a certain value
+    # Tiles in a corner
+    # Tiles between two connectors
+
+    directions = {"up": True, "down": True, "left": True, "right": True}
+    while True:
+        new_lines = lines.copy()
+        for y, line in enumerate(lines):
+            for x, char in enumerate(line):
+                if char != ".":
+                    continue
+
+                tile_directions = directions.copy()
+
+                if y == 0:
+                    tile_directions["up"] = False
+                else:
+                    tile_directions["up"] = Node(lines[y - 1][x]).down
+
+                if y == len(lines) - 1:
+                    tile_directions["down"] = False
+                else:
+                    tile_directions["down"] = Node(lines[y + 1][x]).up
+
+                if x == 0:
+                    tile_directions["left"] = False
+                else:
+                    tile_directions["left"] = Node(lines[y][x - 1]).right
+
+                if x == len(line) - 1:
+                    tile_directions["right"] = False
+                else:
+                    tile_directions["right"] = Node(lines[y][x + 1]).left
+
+                # TODO: This mostly works but the mutability of the adjacent node matters
+                # This doesn't work for connecting two nodes together e.g. F.J to F-J
+
+                if x == 1 and y == 0:
+                    print(y, x, tile_directions)
+                new = get_tile(tile_directions)
+                # print(x, y, tile_directions, new)
+                if new != ".":
+                    print()
+                    print(y, x, new)
+                    print(tile_directions)
+                    new_lines[y][x] = new
+
+        if lines == new_lines:
+            break
+
+        lines = new_lines.copy()
+    return lines
 
 
 def main():
     with open("input", "r") as f:
-        lines = [x.strip() for x in f]
+        lines = [list(x.strip()) for x in f]
 
     assert get_print_time("J", 2, 25) == 26338
     assert get_total_time(["F-7", "|#|", "L-J"]) == 50104
@@ -53,7 +168,7 @@ def main():
         == 1853455
     )
 
-    print(task_one(lines))
+    pprint.pprint(task_one(lines))
 
 
 if __name__ == "__main__":
