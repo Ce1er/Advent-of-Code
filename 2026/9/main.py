@@ -96,19 +96,15 @@ def get_tile(tile_directions: dict[str, bool]):
 
 
 def get_tiles(tile_directions: dict[str, bool]):
-    tiles = []
-    if tile_directions["left"] and tile_directions["right"]:
-        tiles.append("-")
-    if tile_directions["up"] and tile_directions["down"]:
-        tiles.append("|")
-    if tile_directions["right"] and tile_directions["down"]:
-        tiles.append("F")
-    if tile_directions["left"] and tile_directions["down"]:
-        tiles.append("7")
-    if tile_directions["up"] and tile_directions["right"]:
-        tiles.append("L")
-    if tile_directions["up"] and tile_directions["left"]:
-        tiles.append("J")
+    tiles = set()
+    directions = [x for x, y in tile_directions.items() if y]
+    for c in it.permutations(directions, 2):
+        new = {"left": False, "right": False, "up": False, "down": False}
+        for d in c:
+            new[d] = True
+        tiles.add(get_tile(new))
+
+    assert tiles & set(".") == set()
     return tiles
 
 
@@ -193,6 +189,10 @@ def task_one(lines: list[list[str]]):
     return lines
 
 
+def valid(lines):
+    pass
+
+
 # Something vaguely like this
 # This would run into recursion depth problems since there
 # are over 1000 dots but I could just increase that.
@@ -202,14 +202,18 @@ def task_one(lines: list[list[str]]):
 def task_two(lines: list[list[str]]):
     # if not "." in list(it.chain.from_iterable(lines)):
     #     return lines
+    if not valid(lines):
+        return
 
     for y, line in enumerate(lines):
         for x, char in enumerate(line):
             if char != ".":
                 continue
 
-            for tile in get_tiles():
+            # for tile in get_tiles():
+            for tile in TILE_TIMES:
                 new = lines.copy()
+                new[y][x] = tile
 
                 out = task_two(new)
                 if out is not None:
