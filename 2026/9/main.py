@@ -89,13 +89,21 @@ def get_tile(tile_directions: dict[str, bool]):
     raise Exception
 
 
+def get_tile2(up: Node, down: Node, right: Node, left: Node):
+    pass
+
+
 def task_one(lines: list[list[str]]):
     # Find tiles which must be a certain value
     # Tiles in a corner
     # Tiles between two connectors
 
     directions = {"up": True, "down": True, "left": True, "right": True}
-    while True:
+    forced_directions = {"up": False, "down": False, "left": False, "right": False}
+    changed = True
+    while changed:
+        changed = False
+        print("ITER")
         new_lines = lines.copy()
         for y, line in enumerate(lines):
             for x, char in enumerate(line):
@@ -103,43 +111,60 @@ def task_one(lines: list[list[str]]):
                     continue
 
                 tile_directions = directions.copy()
+                forced_tile_directions = forced_directions.copy()
 
                 if y == 0:
                     tile_directions["up"] = False
                 else:
-                    tile_directions["up"] = Node(lines[y - 1][x]).down
+                    node = Node(lines[y - 1][x])
+                    tile_directions["up"] = node.down
+                    if not node.mutable:
+                        forced_tile_directions["up"] = node.down
 
                 if y == len(lines) - 1:
                     tile_directions["down"] = False
                 else:
-                    tile_directions["down"] = Node(lines[y + 1][x]).up
+                    node = Node(lines[y + 1][x])
+                    tile_directions["down"] = node.up
+                    if not node.mutable:
+                        forced_tile_directions["down"] = node.up
 
                 if x == 0:
                     tile_directions["left"] = False
                 else:
-                    tile_directions["left"] = Node(lines[y][x - 1]).right
+                    node = Node(lines[y][x - 1])
+                    tile_directions["left"] = node.right
+                    if not node.mutable:
+                        forced_tile_directions["left"] = node.right
 
                 if x == len(line) - 1:
                     tile_directions["right"] = False
                 else:
-                    tile_directions["right"] = Node(lines[y][x + 1]).left
+                    node = Node(lines[y][x + 1])
+                    tile_directions["right"] = node.left
+                    print(lines[y][x + 1], node.left, node.mutable)
+                    if not node.mutable:
+                        forced_tile_directions["right"] = node.left
 
                 # TODO: This mostly works but the mutability of the adjacent node matters
                 # This doesn't work for connecting two nodes together e.g. F.J to F-J
 
                 if x == 1 and y == 0:
-                    print(y, x, tile_directions)
-                new = get_tile(tile_directions)
+                    print(y, x, tile_directions, forced_tile_directions)
+                new = get_tile(forced_tile_directions)
+                if new == ".":
+                    new = get_tile(tile_directions)
                 # print(x, y, tile_directions, new)
                 if new != ".":
+                    changed = True
                     print()
                     print(y, x, new)
                     print(tile_directions)
                     new_lines[y][x] = new
 
-        if lines == new_lines:
-            break
-
+        # if lines == new_lines:
+        #     break
+        #
         lines = new_lines.copy()
     return lines
 
@@ -168,7 +193,26 @@ def main():
         == 1853455
     )
 
-    pprint.pprint(task_one(lines))
+    # pprint.pprint(task_one(lines))
+
+    new = []
+    for line in task_one(lines):
+        # print("".join(line))
+        new.append("".join(line))
+    print(get_total_time(new))
+
+    # pprint.pprint(
+    #     task_one(
+    #         [
+    #             ["F", ".", "7", "#", "F", "7"],
+    #             ["L", ".", ".", ".", ".", "."],
+    #             ["F", ".", ".", "J", "F", "."],
+    #             ["L", ".", ".", "7", ".", "."],
+    #             ["F", ".", ".", ".", ".", "."],
+    #             ["L", ".", "J", "#", "L", "J"],
+    #         ]
+    #     )
+    # )
 
 
 if __name__ == "__main__":
