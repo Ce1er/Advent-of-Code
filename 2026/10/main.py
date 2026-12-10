@@ -109,13 +109,18 @@ class Hypermaze:
         self.n = len(robots)
         self.directions = self._get_directions()
         self.origin = tuple(it.chain.from_iterable(self.robots))
+        self.solution = tuple(it.chain.from_iterable(self.shelters))
+        assert self.is_solution(self.solution), self.solution
         self.height = len(self.maze)
         self.width = len(self.maze[0])
 
     def is_solution(self, coord):
         shelters = self.shelters
         for maze_coord in it.batched(coord, n=2):
-            shelters.remove(maze_coord)
+            if maze_coord in shelters:
+                shelters.remove(maze_coord)
+            else:
+                return False
         return len(shelters) == 0
 
     def add_coords(self, coord1, coord2):
@@ -148,53 +153,31 @@ class Hypermaze:
 
     def solve(self):
         new = {self.origin}
-        for coord in new:
-            for direction in self.directions:
-                location = self.add_coords(coord, direction)
+        distances = {}
+        distance = 0
+        while self.solution not in distances:
+            distance += 1
+            print(distance, len(new))
+
+            found = set()
+            for coord in new:
+                for direction in self.directions:
+                    location = self.add_coords(coord, direction)
+                    if location not in distances:
+                        found.add(location)
+                        distances[location] = distance
+
+            new = found
+
+        return distance
 
 
 def task_two(mazes):
-    # I know that I must end at a shelter
-    # So probably work backwards from there
-    # Despite what the description says robots aren't going to collide anyway with this input so don't worry about it
-    # For some reason part of my is saying make an N-dimensional hypermaze but idk how that would work
-    # I also don't know how I would make this into a single graph
-    # I could do a state transition graph? That doesn't seem too helpful though.
-
-    # I know from working backwards it isn't going to be a direction which makes no progress for any of them
-    # I cannot think of any other assumptions
-
-    # In each region each robot can only reach one shelter and are in their own mazes with relative start position and end shelter position the same. I could try to use that.
-
-    # I could represent each maze as a finite state machine
-    # Can you merge those?
-
-    # Ultimitely I want to find a way to get dijkstras to work
-
-    # I could find a solution for one maze then try to extend it to also solve other mazes while ensuring it still works for the original
-    # But how tf would I even do that
-
-    # I could get the sequences needed to solve every puzzle then somehow merge them
-    # I think that's probably it
-
-    # I can assume one route for each maze which is nice
-    # I can represent solutions by needing n of a certain direction
-    # e.g. DDDDRRRR would be 4D4R
-    # A solution needs to ultimately become that. If there are movements in between they must have no net result
-
-    # I'll have a dictionary with the direction string as key. This will have n^4 items where n is the length of the solution
-    # Brute forcing is actually kinda managable maybe lol?
-    # I can get a lower bound for the length based on the longest puzzle.
-    # I can use heuristics to make better choices and I think that would work for the input but I don't think it solves general case
-    # If 2 direction strings end in the same coordinates then use the shorter one
-    # I do actually think coordinates for the key might make more sense and then the value is the shortest direction string resulting in those coordinates
-    # Sure the number of potential coordinates is way more but if we only make those entries when we find the direction string it will be managable
-
+    answer = 1
     for maze in mazes:
         hypermaze = Hypermaze(maze)
-        # print(hypermaze.is_solution((5, 5, 5, 11, 5, 17)))
-
-        hypermaze.solve()
+        answer *= hypermaze.solve()
+    return answer
 
 
 def main():
