@@ -52,7 +52,7 @@ class Node:
         if self.x is None or self.y is None:
             return None
 
-        return [self.y, self.x]
+        return (self.y, self.x)
 
     def __hash__(self) -> int:
         return hash((self.x, self.y))
@@ -420,23 +420,30 @@ def main():
         for x in range(len(lines[0])):
             char = lines[y][x]
             node = nodes[y][x]
+            print(char, y, x)
             match char:
                 case "|":
+                    assert y - 1 >= 0
                     node.up = nodes[y - 1][x]
                     node.down = nodes[y + 1][x]
                 case "-":
+                    assert x - 1 >= 0
                     node.left = nodes[y][x - 1]
                     node.right = nodes[y][x + 1]
                 case "F":
                     node.down = nodes[y + 1][x]
                     node.right = nodes[y][x + 1]
                 case "7":
+                    assert x - 1 >= 0
                     node.down = nodes[y + 1][x]
                     node.left = nodes[y][x - 1]
                 case "L":
+                    assert y - 1 >= 0
                     node.up = nodes[y - 1][x]
                     node.right = nodes[y][x + 1]
                 case "J":
+                    assert x - 1 >= 0
+                    assert y - 1 >= 0
                     node.up = nodes[y - 1][x]
                     node.left = nodes[y][x - 1]
                 case "#":
@@ -485,32 +492,52 @@ def main():
     print()
     print("Part 1:", total)
 
-    # dots = set()
-    # for line in nodes.values():
-    #     for node in line.values():
-    #         if node.is_dot():
-    #             dots.add(node)
-    # print(len(dots))
-    # ndots = len(dots)
+    dots = set()
+    for line in nodes.values():
+        for node in line.values():
+            if node.is_dot():
+                dots.add(node)
+    print("ndots:", len(dots))
+    ndots = len(dots)
 
-    # clusters = []
-    # while dots != set():
-    #     cluster = {next(iter(dots))}
-    #     new = cluster.copy()
-    #     while new != set():
-    #         to_add = set()
-    #         for node in new:
-    #             for connected in node.get_connections():
-    #                 if connected.is_dot():
-    #                     to_add.add(connected)
-    #
-    #         new = to_add - cluster
-    #         cluster |= new
-    #     dots -= cluster
-    #     clusters.append(cluster)
-    #
-    # lengths = [len(c) for c in clusters]
-    # assert sum(lengths) == ndots
+    clusters = []
+    while dots != set():
+        cluster = {next(iter(dots))}
+        new = cluster.copy()
+        while new != set():
+            to_add = set()
+            for node in new:
+                for connected in node.get_connections():
+                    if connected.is_dot():
+                        to_add.add(connected)
+
+            new = to_add - cluster
+            cluster |= new
+        dots -= cluster
+        clusters.append(sorted(cluster, key=lambda x: len(x.get_connections())))
+
+    lengths = [len(c) for c in clusters]
+    assert sum(lengths) == ndots
+
+    for cluster in clusters:
+        # for cho in solve_cluster(cluster):
+        #     print("cho", cho)
+
+        print("SOLVED", solve_cluster(cluster))
+
+    for y in range(len(nodes)):
+        print()
+        for x in range(len(nodes[0])):
+            node = nodes[y][x]
+            total += node.get_value()
+
+            tiles = node.get_tiles()
+            if len(tiles) == 1:
+                print(tiles[0], end="")
+            else:
+                print(".", end="")
+
+    return
 
     all_nodes = []
     first = None
@@ -524,67 +551,263 @@ def main():
                     first = v2
                 all_nodes.append(v2)
     # print(len(all_nodes))
-    all_nodes.append(first)
+    # all_nodes.append(first)
+
+    # FIXME: Bad route
+    # print("Euler", isEulerCircuit(all_nodes, len(nodes), len(nodes[0])))
+    # route = isEulerCircuit(all_nodes, len(nodes), len(nodes[0]))
+    # for i, node in enumerate(route[1:-1]):
+    #     i += 1
+    #     next_node = route[i + 1]
+    #     previous_node = route[i - 1]
+    #     # print(repr(node, next_node, previous_node))
+    #
+    #     for connected in (next_node, previous_node):
+    #         if connected.x == node.x + 1 and connected.y == node.y:
+    #             node.right = connected
+    #         elif connected.x == node.x - 1 and connected.y == node.y:
+    #             node.left = connected
+    #         elif connected.y == node.y + 1 and connected.x == node.x:
+    #             node.down = connected
+    #         elif connected.y == node.y - 1 and connected.x == node.x:
+    #             node.up = connected
+    #         else:
+    #             print(node.get_coords(), connected.get_coords())
+    #             raise Exception
+
+    # print(len(route))
+    # print(dfsUtil(first,all_nodes,len(nodes)))
+
     # FIXME: Route doesn't seem to be possible. Maybe some nodes have weird connections.
-    route = dfs(sorted(all_nodes, key=lambda x: len(x.get_tiles())))
-    print(len(route), len(all_nodes))
-    # print(repr(route))
-    # return
+    # route = dfs(sorted(all_nodes, key=lambda x: len(x.get_tiles())))
+    # print(len(route), len(all_nodes))
+    # print(repr(route[4:7]))
+    # # return
+    #
+    # for i, node in enumerate(route[1:-1]):
+    #     i += 1
+    #     # TODO: Make sure node is connected to the node before and after in the route
+    #     before = route[i - 1]
+    #     after = route[i + 1]
+    #     connections = (before, after)
+    #
+    #     print(repr(node), repr(connections))
+    #
+    #     directions = {"left": False, "right": False, "up": False, "down": False}
+    #     for connection in connections:
+    #         assert (
+    #             abs(node.x - connection.x) <= 1
+    #         ), f"{i}: {repr(node)}, {repr(connection)}"
+    #         assert (
+    #             abs(node.y - connection.y) <= 1
+    #         ), f"{i}: {repr(node)}, {repr(connection)}"
+    #         assert abs(node.x - connection.x) + abs(node.y - connection.y) == 1
+    #
+    #         if connection.x == node.x + 1:
+    #             directions["right"] = True
+    #         elif connection.x == node.x - 1:
+    #             directions["left"] = True
+    #         elif connection.y == node.y + 1:
+    #             directions["down"] = True
+    #         elif connection.y == node.y - 1:
+    #             directions["up"] = True
+    #
+    #     ds = [d for d, v in directions.items() if v]
+    #     assert len(ds) == 2
+    #
+    #     for d in ds:
+    #         match d:
+    #             case "left":
+    #                 node.left = None
+    #             case "up":
+    #                 node.up = None
+    #             case "down":
+    #                 node.down = None
+    #             case "right":
+    #                 node.right = None
+    #
+    #     total += node.get_value()
+    #
+    # print("Part 2:", total)
 
-    for i, node in enumerate(route[1:-1]):
-        # TODO: Make sure node is connected to the node before and after in the route
-        before = route[i - 1]
-        after = route[i + 1]
-        connections = (before, after)
 
-        print(repr(node), repr(connections))
-
-        directions = {"left": False, "right": False, "up": False, "down": False}
-        for connection in connections:
-            if connection.x == node.x + 1:
-                directions["right"] = True
-            elif connection.x == node.x - 1:
-                directions["left"] = True
-            elif connection.y == node.y + 1:
-                directions["down"] = True
-            elif connection.y == node.y - 1:
-                directions["up"] = True
-
-        ds = [d for d, v in directions.items() if v]
-        assert len(ds) == 2
-
-        for d in ds:
-            match d:
-                case "left":
-                    node.left = None
-                case "up":
-                    node.up = None
-                case "down":
-                    node.down = None
-                case "right":
-                    node.right = None
-
-        total += node.get_value()
-
-    print("Part 2:", total)
+def hash_coords(coords, max_columns):
+    return coords[0] * max_columns + coords[1]
 
 
-def dfs(cluster):
-    visited = set()
-    res = []
-    solve_cluster(cluster, visited, cluster[0], res)
+def dfsUtil(node, visited, nodes, max_columns, res=None):
+    if res is None:
+        res = []
+    res.append(node)
+
+    visited[hash_coords(node.get_coords(), max_columns)] = True
+
+    for connected in node.get_connections():
+        if node not in connected.get_connections():
+            continue
+        if not visited[hash_coords(connected.get_coords(), max_columns)]:
+            res = dfsUtil(connected, visited, nodes, max_columns, res)
     return res
 
 
-def solve_cluster(cluster, visited, current_node, res):
-    visited.add(current_node)
-    res.append(current_node)
-    for node in current_node.get_connections():
-        if node not in visited:
-            if node in cluster:
-                solve_cluster(cluster, visited, node, res)
-            else:
-                visited.add(node)
+def isConnected(nodes, rows, columns):
+    visited = [False] * rows * columns
+    # for node in nodes:
+    #     visited[hash_coords(node.get_coords(), nodes)] = False
+
+    i = 0
+    while i < len(nodes):
+        if len(nodes[i].get_connections()) > 0:
+            break
+        i += 1
+    if i == len(nodes):
+        return True
+
+    return dfsUtil(nodes[i], visited, nodes, columns)
+
+    # for i, node in enumerate(nodes):
+    #     if not visited[i] and len(node.get_connections()) > 0:
+    #         return False
+    # for node in nodes:
+    #     if (
+    #         not visited[hash_coords(node.get_coords(), columns)]
+    #         and len(node.get_connections()) > 0
+    #     ):
+    #         return False
+    # return True
+
+
+def isEulerCircuit(nodes, rows, columns):
+    # if not isConnected(nodes, rows, columns):
+    #     return 0
+
+    return isConnected(nodes, rows, columns)
+
+    odd = 0
+    for node in nodes:
+        if len(node.get_connections()) % 2 == 1:
+            odd += 1
+
+    print(odd)
+    return odd == 0
+
+
+# def dfs(cluster):
+#     visited = set()
+#     res = []
+#     solve_cluster(cluster, visited, cluster[0], res)
+#     return res
+
+
+# TODO: Remove from visited when backtracking
+# def solve_cluster(cluster, visited, current_node, res):
+#     visited.add(current_node)
+#     res.append(current_node)
+#     for node in current_node.get_connections():
+#         assert abs(node.x - current_node.x) <= 1
+#         assert abs(node.y - current_node.y) <= 1
+#         assert abs(node.x - current_node.x) + abs(node.y - current_node.y) == 1
+#         if node not in visited:
+#             if node in cluster:
+#                 solve_cluster(cluster, visited, node, res)
+#             else:
+#                 visited.add(node)
+
+
+def cluster_is_solved(cluster):
+    connected = {cluster[0]}
+    searched = set()
+    new = connected
+    while new != set():
+        print(len(cluster), len(new), len(connected), len(searched))
+        while new != set():
+            to_add = set()
+            for node in new:
+                for connected_node in node.get_connections():
+                    if not is_valid(connected_node):
+                        return False
+                    to_add.add(connected_node)
+
+            new = to_add - searched
+            searched |= new
+
+    return set(cluster) - connected == set()
+
+
+def is_valid(node):
+    tiles = node.get_tiles()
+    return len(tiles) == 1 and "#" not in tiles
+
+
+def solve_cluster(cluster):
+    index = next((i for i, n in enumerate(cluster) if len(n.get_tiles()) != 1), None)
+
+    if index is None:
+        return cluster_is_solved(cluster)
+
+    node = cluster[index]
+    for c in it.combinations(node.get_directions(), 2):
+        print(node.get_coords(), c)
+        directions = {"left": False, "right": False, "up": False, "down": False}
+        for d in c:
+            directions[d] = True
+
+        node.backup()
+        node.filter_connections(directions)
+        tiles = node.get_tiles()
+
+        if "#" not in tiles and len(tiles) > 0:
+            if solve_cluster(cluster):
+                return True
+        node.restore()
+    return False
+
+
+# def solve_cluster(cluster, index=None, visited=None, choices=None):
+#     if visited is None:
+#         visited = [False] * len(cluster)
+#     if choices is None:
+#         choices = {}
+#     if index is None:
+#         for i, node in enumerate(cluster):
+#             if len(node.get_tiles()) != 1:
+#                 index = i
+#                 break
+#
+#     node = cluster[index]
+#     visited[index] = True
+#
+#     for c in it.combinations(node.get_directions(), 2):
+#         directions = {"left": False, "right": False, "up": False, "down": False}
+#         for d in c:
+#             directions[d] = True
+#
+#         node.backup()
+#         node.filter_connections(directions)
+#         tiles = node.get_tiles()
+#         if not ("#" in tiles or len(tiles) == 0):
+#             choices[node.get_coords()] = tiles[0]
+#             for i, connected in enumerate(cluster):
+#                 if not visited[i] and len(connected.get_tiles()) != 1:
+#                     solve_cluster(cluster, i, visited, choices)
+#         node.restore()
+#
+#     return choices
+
+# return choices
+# if cluster_is_solved(cluster):
+#     return choices
+# else:
+#     return None
+
+#     for i, connected in enumerate(cluster):
+#         if not visited[i]:
+#             solve_cluster(cluster, i, visited)
+# else:
+#     node.restore()
+
+# if not cluster_is_solved(cluster):
+#     node.restore()
 
 
 class Node2:
@@ -596,12 +819,45 @@ class Node2:
         self.right = None
         self.up = None
         self.down = None
+        self.backup_connections = []
+
+    def backup(self):
+        self.backup_connections.append(
+            {
+                "up": self.up,
+                "down": self.down,
+                "right": self.right,
+                "left": self.left,
+            }
+        )
+
+    def has_backup(self):
+        return self.backup_connections is not None
+
+    def restore(self):
+        self.set_connections(self.backup_connections.pop())
 
     def is_dot(self):
         return len(self.get_tiles()) > 1
 
     def get_connections(self):
         return [v for v in [self.left, self.right, self.up, self.down] if v is not None]
+
+    def set_connections(self, directions):
+        self.up = directions["up"]
+        self.down = directions["down"]
+        self.right = directions["right"]
+        self.left = directions["left"]
+
+    def filter_connections(self, directions):
+        if not directions["up"]:
+            self.up = None
+        if not directions["right"]:
+            self.right = None
+        if not directions["left"]:
+            self.left = None
+        if not directions["down"]:
+            self.down = None
 
     def get_directions(self):
         return {
@@ -703,6 +959,12 @@ class Node2:
 
     def __repr__(self) -> str:
         return f"Node({self} {"".join(self.get_tiles())} ({self.y},{self.x}))"
+
+    def get_coords(self):
+        if self.x is None or self.y is None:
+            return None
+
+        return (self.y, self.x)
 
 
 if __name__ == "__main__":
