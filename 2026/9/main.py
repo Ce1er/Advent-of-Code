@@ -483,15 +483,16 @@ def main():
 
     print()
     print(total)
-    print()
-    print()
-    print(repr(origin))
-    print(origin.right.left)
-    print(origin.down.up)
 
-    print(repr(origin.right))
-
-    print(origin.right == nodes[0][1])
+    # print()
+    # print()
+    # print(repr(origin))
+    # print(origin.right.left)
+    # print(origin.down.up)
+    #
+    # print(repr(origin.right))
+    #
+    # print(origin.right == nodes[0][1])
     # print(repr(nodes[0][1]))
     # print(repr(nodes[0][2]))
     # print(nodes[0][0].get_tiles())
@@ -519,18 +520,16 @@ class Node2:
         }
 
     def get_required_directions(self):
-        return {
-            "up": self.up is not None and self.up.down is self and self.up.is_known(),
-            "down": self.down is not None
-            and self.down.up is self
-            and self.down.is_known(),
-            "left": self.left is not None
-            and self.left.right is self
-            and self.left.is_known(),
-            "right": self.right is not None
-            and self.right.left is self
-            and self.right.is_known(),
-        }
+        directions = {"up": False, "down": False, "right": False, "left": False}
+        if self.up is not None:
+            directions["up"] = self.up.in_circuit() and self.up.down is self
+        if self.down is not None:
+            directions["down"] = self.down.in_circuit() and self.down.up is self
+        if self.right is not None:
+            directions["right"] = self.right.in_circuit() and self.right.left is self
+        if self.left is not None:
+            directions["left"] = self.left.in_circuit() and self.left.right is self
+        return directions
 
     def get_tiles(self):
         out = set()
@@ -542,10 +541,7 @@ class Node2:
         if n == 0:
             return ["#"]
         if len(required_directions) == 2:
-            # print("here")
-            # FIXME: Something is going wrong here. Tiles aren't being found when they should be e.g. "L.-" obv the . is a -
             directions = required_directions
-        # print(directions)
         for c in it.permutations(directions, 2):
             d = {"up": False, "down": False, "left": False, "right": False}
             for v in c:
@@ -553,9 +549,9 @@ class Node2:
             out.add(get_tile(d))
         return list(out)
 
-    def is_known(self):
+    def in_circuit(self):
         n = [self.left, self.right, self.up, self.down].count(None)
-        return n == 0 or n == 2
+        return n == 2
 
     def update(self):
         # If tile is knowwn but more than 2 connections still exist
