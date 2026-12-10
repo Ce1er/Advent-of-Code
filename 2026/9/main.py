@@ -183,6 +183,8 @@ class Lines:
         if self.num_dots() != 0:
             return False
 
+        print(self)
+
         start = [0, 0]
         coords = start.copy()
         nodes = set()
@@ -191,6 +193,9 @@ class Lines:
         while len(new) > 0:
             to_add = set()
             for node in new:
+                # print(node.get_coords(), node.left, node.right, node.up, node.down)
+                coords = node.get_coords()
+                # print(self.lines[coords[0]][coords[1]])
                 if node.right:
                     coords = node.get_coords()
                     coords[1] += 1
@@ -202,6 +207,8 @@ class Lines:
                             to_add.add(tmp)
                         else:
                             return False
+                    else:
+                        return False
                 if node.left:
                     coords = node.get_coords()
                     coords[1] -= 1
@@ -213,17 +220,25 @@ class Lines:
                             to_add.add(tmp)
                         else:
                             return False
+                    else:
+                        return False
                 if node.up:
+                    # print(2)
                     coords = node.get_coords()
                     coords[0] -= 1
                     if coords[0] >= 0:
+                        # print(3)
                         tmp = Node(
                             self.lines[coords[0]][coords[1]], coords[0], coords[1]
                         )
                         if tmp.down:
+                            # print(4)
                             to_add.add(tmp)
                         else:
+                            # print(5)
                             return False
+                    else:
+                        return False
                 if node.down:
                     coords = node.get_coords()
                     coords[0] += 1
@@ -235,6 +250,8 @@ class Lines:
                             to_add.add(tmp)
                         else:
                             return False
+                    else:
+                        return False
 
             new = to_add - nodes
             nodes |= to_add
@@ -309,6 +326,57 @@ class Lines:
         else:
             return 1
 
+    # Brute force instead of a proper DFS
+    def other_task_two(self):
+        print(self)
+        dots = []
+        for y, line in enumerate(self.lines):
+            for x, char in enumerate(line):
+                if char == ".":
+                    dots.append([y, x])
+        if len(dots) == 0:
+            return
+        coords = dots[0]
+
+        if coords[0] > 0:
+            up = Node(self.lines[coords[0] - 1][coords[1]])
+        else:
+            up = Node("#")
+
+        if coords[0] + 1 < len(self.lines):
+            down = Node(self.lines[coords[0] + 1][coords[1]])
+        else:
+            down = Node("#")
+
+        if coords[1] > 0:
+            left = Node(self.lines[coords[0]][coords[1] - 1])
+        else:
+            left = Node("#")
+
+        if coords[1] + 1 < len(self.lines[0]):
+            right = Node(self.lines[coords[0]][coords[1] + 1])
+        else:
+            right = Node("#")
+
+        for tile in get_tiles(left, right, up, down):
+            print(
+                "Trying ",
+                coords,
+                tile,
+                "(was " + self.lines[coords[0]][coords[1]] + ")",
+            )
+            print("Was:", self.num_dots(), self.lines[coords[0]][coords[1]])
+            self.lines[coords[0]][coords[1]] = tile
+            print("Is:", self.num_dots(), self.lines[coords[0]][coords[1]])
+            # code = self.task_two()
+            print("After:", self.num_dots(), self.lines[coords[0]][coords[1]])
+
+            self.other_task_two()
+            if self.is_connected():
+                print("good", self)
+                return
+            self.lines[coords[0]][coords[1]] = "."
+
     def __str__(self) -> str:
         out = ""
         for line in self.lines:
@@ -325,13 +393,16 @@ def main():
     # sol.task_one()
     # print(sol.get_total_time())
 
-    code = sol.task_two()
+    print(sol.other_task_two())
     print(sol)
-    print(sol.get_total_time())
-    assert code == 1
-    # print(sol.lines)
-    print(sol.get_total_time())
-    print(sol, sol.is_connected())
+
+    # code = sol.task_two()
+    # print(sol)
+    # print(sol.get_total_time())
+    # assert code == 1
+    # # print(sol.lines)
+    # print(sol.get_total_time())
+    # print(sol, sol.is_connected())
 
 
 if __name__ == "__main__":
