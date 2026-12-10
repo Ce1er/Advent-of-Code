@@ -1,4 +1,5 @@
 import pprint
+import line_profiler
 import itertools as it
 
 TILE_TIMES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
@@ -389,6 +390,7 @@ def task_two(lines: Lines):
     pass
 
 
+@line_profiler.profile
 def main():
     with open("input", "r") as f:
         lines = [list(x.strip()) for x in f]
@@ -484,6 +486,49 @@ def main():
     print()
     print(total)
 
+    # https://www.geeksforgeeks.org/dsa/eulerian-path-and-circuit/
+    # Need to find eulerian circuit
+
+    dots = set()
+    for line in nodes.values():
+        for node in line.values():
+            if node.is_dot():
+                dots.add(node)
+    print(len(dots))
+    ndots = len(dots)
+
+    clusters = []
+    while dots != set():
+        cluster = {next(iter(dots))}
+        new = cluster.copy()
+        while new != set():
+            to_add = set()
+            for node in new:
+                for connected in node.get_connections():
+                    if connected.is_dot():
+                        to_add.add(connected)
+
+            new = to_add - cluster
+            cluster |= new
+        dots -= cluster
+        clusters.append(cluster)
+
+    lengths = [len(c) for c in clusters]
+    assert sum(lengths) == ndots
+
+    for cluster in clusters:
+        # Do DFS on this cluster to find solution
+        print(cluster)
+
+    # I would like to solve each cluster of dots seperately
+    # All inputs going into them must be connected
+
+    # start = nodes[0][0]
+    # for connection in start.get_connections():
+    #     # We can update nodes as we go to thin things down. But we would need to reverse that for backtracking
+    #     # That information could be held in the Node2 itself, that would be cool
+    #     pass
+    #
     # print()
     # print()
     # print(repr(origin))
@@ -511,6 +556,40 @@ class Node2:
         self.up = None
         self.down = None
 
+        # Something like this. These can be used for part 2, set them however you want.
+        # Then for backtracking they can be reset to the definitely correct ones above.
+        # If a node ever has no possible tiles then backtrack.
+        self.maybe_left = None
+        self.maybe_right = None
+        self.maybe_up = None
+        self.maybe_down = None
+
+    def get_left(self):
+        if self.maybe_left is not None:
+            return self.maybe_left
+        return self.left
+
+    def get_right(self):
+        if self.maybe_right is not None:
+            return self.maybe_right
+        return self.right
+
+    def get_up(self):
+        if self.maybe_up is not None:
+            return self.maybe_up
+        return self.up
+
+    def get_down(self):
+        if self.maybe_down is not None:
+            return self.maybe_down
+        return self.down
+
+    def is_dot(self):
+        return len(self.get_tiles()) > 1
+
+    def get_connections(self):
+        return [v for v in [self.left, self.right, self.up, self.down] if v is not None]
+
     def get_directions(self):
         return {
             "up": self.up is not None and self.up.down is self,
@@ -531,6 +610,7 @@ class Node2:
             directions["left"] = self.left.in_circuit() and self.left.right is self
         return directions
 
+    @line_profiler.profile
     def get_tiles(self):
         out = set()
         directions = [k for k, v in self.get_directions().items() if v]
@@ -553,6 +633,7 @@ class Node2:
         n = [self.left, self.right, self.up, self.down].count(None)
         return n == 2
 
+    @line_profiler.profile
     def update(self):
         # If tile is knowwn but more than 2 connections still exist
         tiles = self.get_tiles()
