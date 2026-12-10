@@ -180,39 +180,49 @@ class Lines:
         return num_dots
 
     def is_connected(self):
+        if self.num_dots() != 0:
+            return False
+
         start = [0, 0]
         coords = start.copy()
         nodes = set()
         nodes.add(Node(self.lines[coords[0]][coords[1]], coords[0], coords[1]))
         new = nodes.copy()
         while len(new) > 0:
-            print(len(nodes), len(new))
             to_add = set()
             for node in new:
                 if node.right:
                     coords = node.get_coords()
                     coords[1] += 1
-                    to_add.add(
-                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
-                    )
+                    if coords[1] < len(self.lines):
+                        print(coords)
+                        to_add.add(
+                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        )
                 if node.left:
                     coords = node.get_coords()
                     coords[1] -= 1
-                    to_add.add(
-                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
-                    )
+                    if coords[1] >= 0:
+                        print(coords)
+                        to_add.add(
+                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        )
                 if node.up:
                     coords = node.get_coords()
                     coords[0] -= 1
-                    to_add.add(
-                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
-                    )
-                if node.up:
+                    if coords[0] >= 0:
+                        print(coords)
+                        to_add.add(
+                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        )
+                if node.down:
                     coords = node.get_coords()
                     coords[0] += 1
-                    to_add.add(
-                        Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
-                    )
+                    if coords[0] < len(self.lines[0]):
+                        print(coords)
+                        to_add.add(
+                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        )
 
             new = to_add - nodes
             nodes |= to_add
@@ -220,7 +230,7 @@ class Lines:
         return len(nodes) == len(self.lines) * len(self.lines[0])
 
     def task_two(self):
-        self.task_one()
+        # self.task_one()
 
         found = False
         coords = [-1, -1]
@@ -234,7 +244,7 @@ class Lines:
                     found = True
                     break
 
-        # TODO: Check for "loops". The circuit must be fully connected.
+        print(str(self), self.is_connected())
         if not found:
             # We done
             print("DONE")
@@ -285,7 +295,7 @@ class Lines:
             else:
                 return 1
 
-        if not self.is_connected() or self.num_dots() > 0:
+        if not self.is_connected():
             return 0
         else:
             return 1
@@ -303,10 +313,12 @@ def main():
         lines = [list(x.strip()) for x in f]
 
     sol = Lines(lines)
-    sol.task_one()
-    print(sol.get_total_time())
+    # sol.task_one()
+    # print(sol.get_total_time())
 
     code = sol.task_two()
+    print(sol)
+    print(sol.get_total_time())
     assert code == 1
     # print(sol.lines)
     print(sol.get_total_time())

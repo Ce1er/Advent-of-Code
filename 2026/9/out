@@ -1,0 +1,120 @@
+[['.', '.'], ['.', '.']]
+Trying  [0, 0] F (was .)
+Was: 4 .
+Is: 3 F
+Trying  [0, 1] 7 (was .)
+Was: 3 .
+Is: 2 7
+Trying  [1, 0] L (was .)
+Was: 2 .
+Is: 1 L
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+1 1
+2 1
+After: 1 L
+Backtrack
+Trying  [1, 0] L (was .)
+Was: 2 .
+Is: 1 L
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+1 1
+2 1
+After: 1 L
+Backtrack
+1 1
+2 1
+After: 2 7
+Backtrack
+Trying  [0, 1] 7 (was .)
+Was: 3 .
+Is: 2 7
+Trying  [1, 0] L (was .)
+Was: 2 .
+Is: 1 L
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+1 1
+2 1
+After: 1 L
+Backtrack
+Trying  [1, 0] L (was .)
+Was: 2 .
+Is: 1 L
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+Trying  [1, 1] J (was .)
+Was: 1 .
+Is: 0 J
+DONE
+1 1
+2 1
+But not connected
+After: 0 J
+Backtrack
+1 1
+2 1
+After: 1 L
+Backtrack
+1 1
+2 1
+After: 2 7
+Backtrack
+1 1
+2 1
