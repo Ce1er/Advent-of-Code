@@ -1,6 +1,9 @@
 import pprint
 import line_profiler
 import itertools as it
+import sys
+
+sys.setrecursionlimit(100_000)
 
 TILE_TIMES = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13, "#": 0, ".": 0}
 
@@ -386,10 +389,6 @@ class Lines:
         return out.strip()
 
 
-def task_two(lines: Lines):
-    pass
-
-
 @line_profiler.profile
 def main():
     with open("input", "r") as f:
@@ -486,75 +485,90 @@ def main():
     print()
     print("Part 1:", total)
 
-    # https://www.geeksforgeeks.org/dsa/eulerian-path-and-circuit/
-    # Need to find eulerian circuit
+    # dots = set()
+    # for line in nodes.values():
+    #     for node in line.values():
+    #         if node.is_dot():
+    #             dots.add(node)
+    # print(len(dots))
+    # ndots = len(dots)
 
-    dots = set()
-    for line in nodes.values():
-        for node in line.values():
-            if node.is_dot():
-                dots.add(node)
-    print(len(dots))
-    ndots = len(dots)
+    # clusters = []
+    # while dots != set():
+    #     cluster = {next(iter(dots))}
+    #     new = cluster.copy()
+    #     while new != set():
+    #         to_add = set()
+    #         for node in new:
+    #             for connected in node.get_connections():
+    #                 if connected.is_dot():
+    #                     to_add.add(connected)
+    #
+    #         new = to_add - cluster
+    #         cluster |= new
+    #     dots -= cluster
+    #     clusters.append(cluster)
+    #
+    # lengths = [len(c) for c in clusters]
+    # assert sum(lengths) == ndots
 
-    clusters = []
-    while dots != set():
-        cluster = {next(iter(dots))}
-        new = cluster.copy()
-        while new != set():
-            to_add = set()
-            for node in new:
-                for connected in node.get_connections():
-                    if connected.is_dot():
-                        to_add.add(connected)
+    all_nodes = []
+    first = None
+    for k, v in nodes.items():
+        for k2, v2 in v.items():
+            assert v2.x == k2
+            assert v2.y == k
 
-            new = to_add - cluster
-            cluster |= new
-        dots -= cluster
-        clusters.append(cluster)
+            if v2.get_tiles() != ["#"]:
+                if first is None:
+                    first = v2
+                all_nodes.append(v2)
+    # print(len(all_nodes))
+    all_nodes.append(first)
+    # FIXME: Route doesn't seem to be possible. Maybe some nodes have weird connections.
+    route = dfs(sorted(all_nodes, key=lambda x: len(x.get_tiles())))
+    print(len(route), len(all_nodes))
+    # print(repr(route))
+    # return
 
-    lengths = [len(c) for c in clusters]
-    assert sum(lengths) == ndots
+    for i, node in enumerate(route[1:-1]):
+        # TODO: Make sure node is connected to the node before and after in the route
+        before = route[i - 1]
+        after = route[i + 1]
+        connections = (before, after)
 
-    for cluster in clusters:
-        # Do DFS on this cluster to find solution
-        print("dfs:", dfs(sorted(cluster, key=lambda x: len(x.get_tiles()))))
+        print(repr(node), repr(connections))
 
-    total = 0
-    for y in range(len(nodes)):
-        for x in range(len(nodes[0])):
-            node = nodes[y][x]
-            total += node.get_value()
+        directions = {"left": False, "right": False, "up": False, "down": False}
+        for connection in connections:
+            if connection.x == node.x + 1:
+                directions["right"] = True
+            elif connection.x == node.x - 1:
+                directions["left"] = True
+            elif connection.y == node.y + 1:
+                directions["down"] = True
+            elif connection.y == node.y - 1:
+                directions["up"] = True
+
+        ds = [d for d, v in directions.items() if v]
+        assert len(ds) == 2
+
+        for d in ds:
+            match d:
+                case "left":
+                    node.left = None
+                case "up":
+                    node.up = None
+                case "down":
+                    node.down = None
+                case "right":
+                    node.right = None
+
+        total += node.get_value()
+
     print("Part 2:", total)
 
-    # I would like to solve each cluster of dots seperately
-    # All inputs going into them must be connected
 
-    # start = nodes[0][0]
-    # for connection in start.get_connections():
-    #     # We can update nodes as we go to thin things down. But we would need to reverse that for backtracking
-    #     # That information could be held in the Node2 itself, that would be cool
-    #     pass
-    #
-    # print()
-    # print()
-    # print(repr(origin))
-    # print(origin.right.left)
-    # print(origin.down.up)
-    #
-    # print(repr(origin.right))
-    #
-    # print(origin.right == nodes[0][1])
-    # print(repr(nodes[0][1]))
-    # print(repr(nodes[0][2]))
-    # print(nodes[0][0].get_tiles())
-
-    # print(total)
-    # assert total == 8001818878, total
-
-
-# TODO: Do some stuff to check connected to outside edges of cluster
-# And actually modify the nodes
 def dfs(cluster):
     visited = set()
     res = []
@@ -572,8 +586,6 @@ def solve_cluster(cluster, visited, current_node, res):
             else:
                 visited.add(node)
 
-    print(cluster)
-
 
 class Node2:
     def __init__(self, x, y):
@@ -584,34 +596,6 @@ class Node2:
         self.right = None
         self.up = None
         self.down = None
-
-        # Something like this. These can be used for part 2, set them however you want.
-        # Then for backtracking they can be reset to the definitely correct ones above.
-        # If a node ever has no possible tiles then backtrack.
-        self.maybe_left = None
-        self.maybe_right = None
-        self.maybe_up = None
-        self.maybe_down = None
-
-    def get_left(self):
-        if self.maybe_left is not None:
-            return self.maybe_left
-        return self.left
-
-    def get_right(self):
-        if self.maybe_right is not None:
-            return self.maybe_right
-        return self.right
-
-    def get_up(self):
-        if self.maybe_up is not None:
-            return self.maybe_up
-        return self.up
-
-    def get_down(self):
-        if self.maybe_down is not None:
-            return self.maybe_down
-        return self.down
 
     def is_dot(self):
         return len(self.get_tiles()) > 1
@@ -718,10 +702,8 @@ class Node2:
         return out
 
     def __repr__(self) -> str:
-        return f"Node({self} {"".join(self.get_tiles())})"
+        return f"Node({self} {"".join(self.get_tiles())} ({self.y},{self.x}))"
 
 
 if __name__ == "__main__":
     main()
-
-    # just eulerian dis
