@@ -1,7 +1,10 @@
 import itertools as it
 import copy
+from typing import reveal_type
 
 
+# Allows robots that can go to multiple shelters.
+# This isn't actually needed for the input.
 def get_best(robot_to_shelter) -> int:
     if len(robot_to_shelter) == 0:
         return 0
@@ -68,11 +71,86 @@ def min_instructions(maze) -> int:
 
 
 def task_one(mazes):
+    # Brief says robots can't occupy the same tile
+    # That's impossible for the input given so I'm just going to ignore that
     total = 1
     for maze in mazes:
         total *= min_instructions(maze)
 
     return total
+
+
+class Hypermaze:
+    """Represents a maze with each robot taking their own two dimensions."""
+
+    def _get_directions(self):
+        directions = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+        out = []
+        for direction in directions:
+            out.append(tuple(it.chain.from_iterable(it.repeat(direction, self.n))))
+
+        return out
+
+    def __init__(self, maze: list[str]) -> None:
+        robots: list[tuple[int, int]] = []
+        shelters: list[tuple[int, int]] = []
+
+        for y, row in enumerate(maze):
+            for x, char in enumerate(row):
+                match char:
+                    case "@":
+                        robots.append((y, x))
+                    case "S":
+                        shelters.append((y, x))
+
+        self.maze = maze
+        self.robots = robots
+        self.shelters = shelters
+        self.n = len(robots)
+        self.directions = self._get_directions()
+        self.origin = tuple(it.chain.from_iterable(self.robots))
+        self.height = len(self.maze)
+        self.width = len(self.maze[0])
+
+    def is_solution(self, coord):
+        shelters = self.shelters
+        for maze_coord in it.batched(coord, n=2):
+            shelters.remove(maze_coord)
+        return len(shelters) == 0
+
+    def add_coords(self, coord1, coord2):
+        """Adds coord2 to coord1. Doesn't modify if the movement is impossible."""
+        if len(coord1) != len(coord2):
+            raise ValueError
+
+        coord1 = list(it.batched(coord1, n=2))
+        coord2 = list(it.batched(coord2, n=2))
+        coord3 = []
+        for i in range(len(coord1)):
+            c1 = coord1[i]
+            c2 = coord2[i]
+            c3 = []
+            for j in range(len(c1)):
+                c3.append(c1[j] + c2[j])
+
+            if (
+                c3[0] < self.height
+                and c3[1] < self.width
+                and c3[0] >= 0
+                and c3[1] >= 0
+                and self.maze[c3[0]][c3[1]] != "#"
+            ):
+                coord3.append(c3)
+            else:
+                coord3.append(c1)
+
+        return tuple(it.chain.from_iterable(coord3))
+
+    def solve(self):
+        new = {self.origin}
+        for coord in new:
+            for direction in self.directions:
+                location = self.add_coords(coord, direction)
 
 
 def task_two(mazes):
@@ -88,7 +166,35 @@ def task_two(mazes):
 
     # In each region each robot can only reach one shelter and are in their own mazes with relative start position and end shelter position the same. I could try to use that.
 
-    pass
+    # I could represent each maze as a finite state machine
+    # Can you merge those?
+
+    # Ultimitely I want to find a way to get dijkstras to work
+
+    # I could find a solution for one maze then try to extend it to also solve other mazes while ensuring it still works for the original
+    # But how tf would I even do that
+
+    # I could get the sequences needed to solve every puzzle then somehow merge them
+    # I think that's probably it
+
+    # I can assume one route for each maze which is nice
+    # I can represent solutions by needing n of a certain direction
+    # e.g. DDDDRRRR would be 4D4R
+    # A solution needs to ultimately become that. If there are movements in between they must have no net result
+
+    # I'll have a dictionary with the direction string as key. This will have n^4 items where n is the length of the solution
+    # Brute forcing is actually kinda managable maybe lol?
+    # I can get a lower bound for the length based on the longest puzzle.
+    # I can use heuristics to make better choices and I think that would work for the input but I don't think it solves general case
+    # If 2 direction strings end in the same coordinates then use the shorter one
+    # I do actually think coordinates for the key might make more sense and then the value is the shortest direction string resulting in those coordinates
+    # Sure the number of potential coordinates is way more but if we only make those entries when we find the direction string it will be managable
+
+    for maze in mazes:
+        hypermaze = Hypermaze(maze)
+        # print(hypermaze.is_solution((5, 5, 5, 11, 5, 17)))
+
+        hypermaze.solve()
 
 
 def main():
@@ -101,7 +207,8 @@ def main():
             else:
                 mazes[-1].append(line.strip())
 
-    print(task_one(mazes))
+    # print(task_one(mazes))
+    print(task_two(mazes))
 
 
 if __name__ == "__main__":
