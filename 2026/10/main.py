@@ -153,11 +153,11 @@ class Hypermaze:
 
     def solve(self):
         new = {self.origin}
-        distances = {}
+        distances = set()
         distance = 0
-        while self.solution not in distances:
+        while hash(self.solution) not in distances:
             distance += 1
-            print(distance, len(new))
+            print(distance, len(distances))
 
             found = set()
             for coord in new:
@@ -165,7 +165,7 @@ class Hypermaze:
                     location = self.add_coords(coord, direction)
                     if location not in distances:
                         found.add(location)
-                        distances[location] = distance
+                        distances.add(hash(location))
 
             new = found
 
