@@ -75,6 +75,22 @@ def task_one(mazes):
     return total
 
 
+def task_two(mazes):
+    # I know that I must end at a shelter
+    # So probably work backwards from there
+    # Despite what the description says robots aren't going to collide anyway with this input so don't worry about it
+    # For some reason part of my is saying make an N-dimensional hypermaze but idk how that would work
+    # I also don't know how I would make this into a single graph
+    # I could do a state transition graph? That doesn't seem too helpful though.
+
+    # I know from working backwards it isn't going to be a direction which makes no progress for any of them
+    # I cannot think of any other assumptions
+
+    # In each region each robot can only reach one shelter and are in their own mazes with relative start position and end shelter position the same. I could try to use that.
+
+    pass
+
+
 def main():
     mazes = [[]]
 
@@ -90,3 +106,24 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+####################
+##@#...#@....#@....#
+##.#.#.#.###.#.#####
+##...#.#.#.#.#.#...#
+##.#####.#.#.#.#.#.#
+##....S#...#S#...#S#
+####################
+
+####################
+##@#678#@1234#@1234#
+##1#5#9#1###5#1#####
+##234#0#2#8#6#2#890#
+##3#####3#7#7#3#7#1#
+##4567S#456#S#456#S#
+####################
+
+# (1,0)=(1,1,1)
+# (0,1)=(-,1,1)
+# (2,4)=(10,6,10)
