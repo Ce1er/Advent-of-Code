@@ -421,14 +421,14 @@ def main():
             node = nodes[y][x]
             match char:
                 case "|":
-                    node.up = lines[y - 1][x]
-                    node.down = lines[y + 1][x]
+                    node.up = nodes[y - 1][x]
+                    node.down = nodes[y + 1][x]
                 case "-":
-                    node.left = lines[y][x - 1]
-                    node.right = lines[y][x + 1]
+                    node.left = nodes[y][x - 1]
+                    node.right = nodes[y][x + 1]
                 case "F":
-                    node.down = lines[y + 1][x]
-                    node.right = lines[y][x + 1]
+                    node.down = nodes[y + 1][x]
+                    node.right = nodes[y][x + 1]
                 case "7":
                     node.down = nodes[y + 1][x]
                     node.left = nodes[y][x - 1]
@@ -460,10 +460,19 @@ def main():
 
     total = 0
     for y in range(len(nodes)):
+        print()
         for x in range(len(nodes[0])):
-            total += nodes[y][x].get_value()
+            node = nodes[y][x]
+            total += node.get_value()
 
-    assert total == 8001818878, total
+            tiles = node.get_tiles()
+            if len(tiles) == 1:
+                print(tiles[0], end="")
+            else:
+                print("?", end="")
+
+    # print(total)
+    # assert total == 8001818878, total
 
 
 class Node2:
@@ -478,21 +487,30 @@ class Node2:
 
     def get_directions(self):
         return {
-            "up": self.up is not None,
-            "down": self.down is not None,
-            "left": self.left is not None,
-            "right": self.right is not None,
+            "up": self.up is not None and self.up.down is self,
+            "down": self.down is not None and self.down.up is self,
+            "left": self.left is not None and self.left.right is self,
+            "right": self.right is not None and self.right.left is self,
         }
 
     def get_tiles(self):
         out = set()
         directions = [k for k, v in self.get_directions().items() if v]
+        n = len(directions)
+        if n == 0:
+            return ["#"]
+        if n == 4:
+            return ["."]
         for c in it.permutations(directions, 2):
             d = {"up": False, "down": False, "left": False, "right": False}
             for v in c:
                 d[v] = True
             out.add(get_tile(d))
         return list(out)
+
+    def update(self):
+        # If tile is knowwn but more than 2 connections still exist
+        pass
 
     def get_value(self):
         tiles = self.get_tiles()
