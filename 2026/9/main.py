@@ -180,8 +180,8 @@ class Lines:
         return num_dots
 
     def is_connected(self):
-        if self.num_dots() != 0:
-            return False
+        # if self.num_dots() != 0:
+        #     return False
 
         print(self)
 
@@ -385,16 +385,21 @@ class Lines:
         return out.strip()
 
 
+def task_two(lines: Lines):
+    pass
+
+
 def main():
     with open("input", "r") as f:
         lines = [list(x.strip()) for x in f]
 
-    sol = Lines(lines)
+    # sol = Lines(lines)
     # sol.task_one()
     # print(sol.get_total_time())
 
-    print(sol.other_task_two())
-    print(sol)
+    # print(sol.other_task_two())
+    # print(sol)
+    # print(sol.task_two())
 
     # code = sol.task_two()
     # print(sol)
@@ -404,6 +409,116 @@ def main():
     # print(sol.get_total_time())
     # print(sol, sol.is_connected())
 
+    nodes = {}
+    for y in range(len(lines)):
+        for x in range(len(lines[0])):
+            if nodes.get(y) is None:
+                nodes[y] = {}
+            nodes[y][x] = Node2(x, y)
+    for y in range(len(lines)):
+        for x in range(len(lines[0])):
+            char = lines[y][x]
+            node = nodes[y][x]
+            match char:
+                case "|":
+                    node.up = lines[y - 1][x]
+                    node.down = lines[y + 1][x]
+                case "-":
+                    node.left = lines[y][x - 1]
+                    node.right = lines[y][x + 1]
+                case "F":
+                    node.down = lines[y + 1][x]
+                    node.right = lines[y][x + 1]
+                case "7":
+                    node.down = nodes[y + 1][x]
+                    node.left = nodes[y][x - 1]
+                case "L":
+                    node.up = nodes[y - 1][x]
+                    node.right = nodes[y][x + 1]
+                case "J":
+                    node.up = nodes[y - 1][x]
+                    node.left = nodes[y][x - 1]
+                case "#":
+                    pass
+                case ".":
+                    if y > 0:
+                        node.up = nodes[y - 1][x]
+                    if y + 1 < len(lines):
+                        node.down = nodes[y + 1][x]
+                    if x + 1 < len(lines):
+                        node.right = nodes[y][x + 1]
+                    if x > 0:
+                        node.left = nodes[y][x - 1]
+                case _:
+                    raise ValueError("Invalid tile: " + char)
+
+    # print(nodes)
+
+    # print(repr(nodes[0][0]))
+    # for line in lines:
+    #     print(line)
+
+    total = 0
+    for y in range(len(nodes)):
+        for x in range(len(nodes[0])):
+            total += nodes[y][x].get_value()
+
+    assert total == 8001818878, total
+
+
+class Node2:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+        self.left = None
+        self.right = None
+        self.up = None
+        self.down = None
+
+    def get_directions(self):
+        return {
+            "up": self.up is not None,
+            "down": self.down is not None,
+            "left": self.left is not None,
+            "right": self.right is not None,
+        }
+
+    def get_tiles(self):
+        out = set()
+        directions = [k for k, v in self.get_directions().items() if v]
+        for c in it.permutations(directions, 2):
+            d = {"up": False, "down": False, "left": False, "right": False}
+            for v in c:
+                d[v] = True
+            out.add(get_tile(d))
+        return list(out)
+
+    def get_value(self):
+        tiles = self.get_tiles()
+        if len(tiles) != 1:
+            return 0
+        else:
+            tile = tiles[0]
+            return TILE_TIMES[tile] * (1 + self.y + 1000 * self.x)
+
+    def __str__(self) -> str:
+        out = ""
+        if self.left:
+            out += "L"
+        if self.right:
+            out += "R"
+        if self.up:
+            out += "U"
+        if self.down:
+            out += "D"
+        return out
+
+    def __repr__(self) -> str:
+        return f"Node({self} {"".join(self.get_tiles())})"
+
 
 if __name__ == "__main__":
     main()
+
+    # just eulerian dis
