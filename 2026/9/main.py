@@ -484,7 +484,7 @@ def main():
                 print(".", end="")
 
     print()
-    print(total)
+    print("Part 1:", total)
 
     # https://www.geeksforgeeks.org/dsa/eulerian-path-and-circuit/
     # Need to find eulerian circuit
@@ -518,7 +518,14 @@ def main():
 
     for cluster in clusters:
         # Do DFS on this cluster to find solution
-        print(cluster)
+        print("dfs:", dfs(sorted(cluster, key=lambda x: len(x.get_tiles()))))
+
+    total = 0
+    for y in range(len(nodes)):
+        for x in range(len(nodes[0])):
+            node = nodes[y][x]
+            total += node.get_value()
+    print("Part 2:", total)
 
     # I would like to solve each cluster of dots seperately
     # All inputs going into them must be connected
@@ -544,6 +551,28 @@ def main():
 
     # print(total)
     # assert total == 8001818878, total
+
+
+# TODO: Do some stuff to check connected to outside edges of cluster
+# And actually modify the nodes
+def dfs(cluster):
+    visited = set()
+    res = []
+    solve_cluster(cluster, visited, cluster[0], res)
+    return res
+
+
+def solve_cluster(cluster, visited, current_node, res):
+    visited.add(current_node)
+    res.append(current_node)
+    for node in current_node.get_connections():
+        if node not in visited:
+            if node in cluster:
+                solve_cluster(cluster, visited, node, res)
+            else:
+                visited.add(node)
+
+    print(cluster)
 
 
 class Node2:
