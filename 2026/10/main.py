@@ -1,0 +1,92 @@
+import itertools as it
+import copy
+
+
+def get_best(robot_to_shelter) -> int:
+    if len(robot_to_shelter) == 0:
+        return 0
+
+    distances = []
+    for robot, shelters in robot_to_shelter.items():
+        for shelter, distance in shelters.items():
+            new = copy.deepcopy(robot_to_shelter)
+            new.pop(robot)
+            distances.append(get_best(new) + distance)
+        break
+
+    return min(distances)
+
+
+def min_instructions(maze) -> int:
+    robots = {}
+    shelters = []
+
+    for y, row in enumerate(maze):
+        for x, char in enumerate(row):
+            match char:
+                case "@":
+                    robots.update({(y, x): {}})
+                case "S":
+                    shelters.append((y, x))
+
+    DIRECTIONS = [(0, 1), (0, -1), (1, 0), (-1, 0)]
+
+    for robot in robots:
+        coords: set[tuple[int, int]] = {robot}
+        distances: dict[tuple[int, int], int] = {}
+        distance = 0
+
+        new_coords = coords
+        while new_coords != set():
+            distance += 1
+            new_coords = set()
+            for coord in coords:
+                for direction in DIRECTIONS:
+                    location = coord[0] + direction[0], coord[1] + direction[1]
+                    if maze[location[0]][location[1]] == "#":
+                        continue
+
+                    if location not in distances:
+                        distances[location] = distance
+                        new_coords.add(location)
+
+            coords |= new_coords
+
+        robots[robot] = distances
+
+    robot_to_shelter: dict[tuple[int, int], dict[tuple[int, int], int]] = {}
+
+    for shelter in shelters:
+        for robot, distances in robots.items():
+            distance = distances.get(shelter)
+            if distance is not None:
+                if robot_to_shelter.get(robot) is None:
+                    robot_to_shelter[robot] = {}
+                robot_to_shelter[robot][shelter] = distance
+
+    return get_best(robot_to_shelter)
+
+
+def task_one(mazes):
+    total = 1
+    for maze in mazes:
+        total *= min_instructions(maze)
+
+    return total
+
+
+def main():
+    mazes = [[]]
+
+    with open("input", "r") as f:
+        for line in f:
+            if line == "\n":
+                mazes.append([])
+            else:
+                mazes[-1].append(line.strip())
+
+    print(task_one(mazes))
+
+
+if __name__ == "__main__":
+    main()
