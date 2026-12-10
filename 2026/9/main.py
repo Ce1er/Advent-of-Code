@@ -194,43 +194,61 @@ class Lines:
                 if node.right:
                     coords = node.get_coords()
                     coords[1] += 1
-                    if coords[1] < len(self.lines):
-                        print(coords)
-                        to_add.add(
-                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    if coords[1] < len(self.lines[0]):
+                        tmp = Node(
+                            self.lines[coords[0]][coords[1]], coords[0], coords[1]
                         )
+                        if tmp.left:
+                            to_add.add(tmp)
+                        else:
+                            return False
                 if node.left:
                     coords = node.get_coords()
                     coords[1] -= 1
                     if coords[1] >= 0:
-                        print(coords)
-                        to_add.add(
-                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        tmp = Node(
+                            self.lines[coords[0]][coords[1]], coords[0], coords[1]
                         )
+                        if tmp.right:
+                            to_add.add(tmp)
+                        else:
+                            return False
                 if node.up:
                     coords = node.get_coords()
                     coords[0] -= 1
                     if coords[0] >= 0:
-                        print(coords)
-                        to_add.add(
-                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                        tmp = Node(
+                            self.lines[coords[0]][coords[1]], coords[0], coords[1]
                         )
+                        if tmp.down:
+                            to_add.add(tmp)
+                        else:
+                            return False
                 if node.down:
                     coords = node.get_coords()
                     coords[0] += 1
-                    if coords[0] < len(self.lines[0]):
-                        print(coords)
-                        to_add.add(
-                            Node(self.lines[coords[0]][coords[1]], coords[0], coords[1])
+                    if coords[0] < len(self.lines):
+                        tmp = Node(
+                            self.lines[coords[0]][coords[1]], coords[0], coords[1]
                         )
+                        if tmp.up:
+                            to_add.add(tmp)
+                        else:
+                            return False
 
             new = to_add - nodes
             nodes |= to_add
 
+        print("ASD", self, len(nodes) == len(self.lines) * len(self.lines[0]))
         return len(nodes) == len(self.lines) * len(self.lines[0])
 
     def task_two(self):
         # self.task_one()
+        if self.num_dots() == 0:
+            if self.is_connected():
+                return 1
+            else:
+                return 0
 
         found = False
         coords = [-1, -1]
@@ -244,25 +262,15 @@ class Lines:
                     found = True
                     break
 
-        print(str(self), self.is_connected())
-        if not found:
-            # We done
-            print("DONE")
-            if not self.is_connected():
-                print("But not connected")
-                return 0
-            else:
-                print("And connected")
-                return 1
-            # print(self.num_dots())
-            # return 1
-
+        print(coords, self.lines[coords[0]][coords[1]])
+        print(coords[0] + 1, len(self.lines), coords[0] + 1 < len(self.lines))
+        print(self)
         if coords[0] > 0:
             up = Node(self.lines[coords[0] - 1][coords[1]])
         else:
             up = Node("#")
 
-        if coords[0] < len(self.lines) - 1:
+        if coords[0] + 1 < len(self.lines):
             down = Node(self.lines[coords[0] + 1][coords[1]])
         else:
             down = Node("#")
@@ -272,7 +280,7 @@ class Lines:
         else:
             left = Node("#")
 
-        if coords[1] < len(self.lines) - 1:
+        if coords[1] + 1 < len(self.lines[0]):
             right = Node(self.lines[coords[0]][coords[1] + 1])
         else:
             right = Node("#")
@@ -291,6 +299,7 @@ class Lines:
             print("After:", self.num_dots(), self.lines[coords[0]][coords[1]])
             if code == 0:
                 self.lines[coords[0]][coords[1]] = "."
+                # return 0
                 print("Backtrack")
             else:
                 return 1
@@ -322,7 +331,7 @@ def main():
     assert code == 1
     # print(sol.lines)
     print(sol.get_total_time())
-    print(sol)
+    print(sol, sol.is_connected())
 
 
 if __name__ == "__main__":
