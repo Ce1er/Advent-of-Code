@@ -453,10 +453,20 @@ def main():
                     raise ValueError("Invalid tile: " + char)
 
     # print(nodes)
+    origin = nodes[0][0]
+    print(repr(origin))
+    # For some reason node[0][0] is being updated even though it is a .
 
     # print(repr(nodes[0][0]))
     # for line in lines:
     #     print(line)
+    updated = True
+    while updated:
+        updated = False
+        for y in range(len(nodes)):
+            for x in range(len(nodes[0])):
+                node = nodes[y][x]
+                updated = node.update() or updated
 
     total = 0
     for y in range(len(nodes)):
@@ -469,7 +479,22 @@ def main():
             if len(tiles) == 1:
                 print(tiles[0], end="")
             else:
-                print("?", end="")
+                print(".", end="")
+
+    print()
+    print(total)
+    print()
+    print()
+    print(repr(origin))
+    print(origin.right.left)
+    print(origin.down.up)
+
+    print(repr(origin.right))
+
+    print(origin.right == nodes[0][1])
+    # print(repr(nodes[0][1]))
+    # print(repr(nodes[0][2]))
+    # print(nodes[0][0].get_tiles())
 
     # print(total)
     # assert total == 8001818878, total
@@ -493,14 +518,34 @@ class Node2:
             "right": self.right is not None and self.right.left is self,
         }
 
+    def get_required_directions(self):
+        return {
+            "up": self.up is not None and self.up.down is self and self.up.is_known(),
+            "down": self.down is not None
+            and self.down.up is self
+            and self.down.is_known(),
+            "left": self.left is not None
+            and self.left.right is self
+            and self.left.is_known(),
+            "right": self.right is not None
+            and self.right.left is self
+            and self.right.is_known(),
+        }
+
     def get_tiles(self):
         out = set()
         directions = [k for k, v in self.get_directions().items() if v]
+        required_directions = [
+            k for k, v in self.get_required_directions().items() if v
+        ]
         n = len(directions)
         if n == 0:
             return ["#"]
-        if n == 4:
-            return ["."]
+        if len(required_directions) == 2:
+            # print("here")
+            # FIXME: Something is going wrong here. Tiles aren't being found when they should be e.g. "L.-" obv the . is a -
+            directions = required_directions
+        # print(directions)
         for c in it.permutations(directions, 2):
             d = {"up": False, "down": False, "left": False, "right": False}
             for v in c:
@@ -508,9 +553,43 @@ class Node2:
             out.add(get_tile(d))
         return list(out)
 
+    def is_known(self):
+        n = [self.left, self.right, self.up, self.down].count(None)
+        return n == 0 or n == 2
+
     def update(self):
         # If tile is knowwn but more than 2 connections still exist
-        pass
+        tiles = self.get_tiles()
+        if len(tiles) != 1:
+            return False
+        tile = tiles[0]
+        if tile == "." or tile == "#":
+            return False
+        elif tile == "F" and (self.up is not None or self.left is not None):
+            self.up = None
+            self.left = None
+            return True
+        elif tile == "-" and (self.up is not None or self.down is not None):
+            self.up = None
+            self.down = None
+            return True
+        elif tile == "|" and (self.left is not None or self.right is not None):
+            self.left = None
+            self.right = None
+            return True
+        elif tile == "J" and (self.right is not None or self.down is not None):
+            self.right = None
+            self.down = None
+            return True
+        elif tile == "L" and (self.left is not None or self.down is not None):
+            self.left = None
+            self.down = None
+            return True
+        elif tile == "7" and (self.right is not None or self.up is not None):
+            self.right = None
+            self.up = None
+            return True
+        return False
 
     def get_value(self):
         tiles = self.get_tiles()
