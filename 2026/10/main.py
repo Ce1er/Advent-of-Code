@@ -1,6 +1,7 @@
 import itertools as it
 import copy
 from typing import reveal_type
+import numpy as np
 
 
 # Allows robots that can go to multiple shelters.
@@ -175,9 +176,60 @@ class Hypermaze:
 def task_two(mazes):
     answer = 1
     for maze in mazes:
-        hypermaze = Hypermaze(maze)
-        answer *= hypermaze.solve()
+        # hypermaze = Hypermaze(maze)
+        # answer *= hypermaze.solve()
+        graphmaze = GraphMaze(maze)
     return answer
+
+
+class GraphMaze:
+    def __init__(self, maze) -> None:
+        maze2 = []
+        for line in maze:
+            maze2.append(list(line))
+
+        arr = np.array(maze2)
+        robots = np.argwhere(arr == "@")
+        shelters = np.argwhere(arr == "S")
+
+        sub_mazes = []
+        for i in range(len(robots)):
+            print(robots[i], shelters[i])
+            sub_mazes.append(
+                arr[
+                    robots[i][0] : shelters[i][0] + 1, robots[i][1] : shelters[i][1] + 1
+                ]
+            )
+
+        nodes = []
+        shape = sub_mazes[0].shape
+        for i in range(shape[0]):
+            for j in range(shape[1]):
+                if i % 2 == 0 and j % 2 == 0:
+                    nodes.append((i, j))
+
+        print(nodes)
+        for m in sub_mazes:
+            # These are accessible in every submaze
+            for node in nodes:
+                assert m[*node] != "#"
+
+            for c in it.combinations(nodes, r=2):
+                n1 = np.array(c[0])
+                n2 = np.array(c[1])
+                diff = n1 - n2
+                if not ((-2 in diff or 2 in diff) and 0 in diff):
+                    continue
+
+                mid = (n1 + n2) // 2
+                print(n1, n2, diff, mid)
+                print(m[*mid])
+
+                if m[*mid] == ".":
+                    # Create a connection
+                    # Traversal can either fully go to a connection or go halfway
+                    # There are certain nodes which are always walls which they won't be able to go through
+                    pass
 
 
 def main():
