@@ -20,6 +20,7 @@ def condition_true(condition, acc):
 
 
 def operate(operation, acc):
+    print(operation)
     operation = operation.strip().split(" ")
     if operation[0] != "acc" or operation[1] != "=":
         raise ValueError
@@ -94,8 +95,16 @@ def task_two(instructions: list[str], target: int):
             other = int(condition[2]) - 1
             if condition[1] == "<":
                 other -= 1
+            # FIXME: This is adding the wrong functions
             for k, v in range_map.items():
-                if apply_functions(v, other) in k:
+                n = apply_functions(v, other)
+                if (
+                    n in k
+                    or condition[1] == "<"
+                    and n < k.stop
+                    or condition[1] == ">"
+                    and n > k.start
+                ):
                     v.append(functools.partial(operate, operation))
         else:
             for v in range_map.values():
@@ -103,6 +112,10 @@ def task_two(instructions: list[str], target: int):
 
     answers = set()
     for k, v in range_map.items():
+        if NUM_TO_TRY in k:
+            print(apply_functions(v, NUM_TO_TRY))
+            print(v)
+            return
         n = binary_search(k, target, v)
         if n is not None:
             answers.add(n)
@@ -110,12 +123,15 @@ def task_two(instructions: list[str], target: int):
     return len(answers)
 
 
+NUM_TO_TRY = 1000
+
+
 def main():
     with open("input", "r") as f:
         lines = [x.strip() for x in f if x != "\n"]
 
-    print(task_one(lines, 2026))
-    print(task_two(lines, 2026))
+    print(task_one(lines, NUM_TO_TRY))
+    print(task_two(lines, 0))
 
 
 if __name__ == "__main__":
