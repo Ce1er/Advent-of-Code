@@ -27,13 +27,18 @@ def operate(operation, acc):
         raise ValueError
 
 
+def split_instruction(instruction: str) -> tuple[str, str | None]:
+    if "if" in instruction:
+        out = tuple(instruction.split(" if "))
+        assert len(out) == 2
+        return out
+    else:
+        return instruction, None
+
+
 def task_one(instructions: list[str], acc: int) -> int:
     for instruction in instructions:
-        if "if" in instruction:
-            operation, condition = instruction.split("if")
-        else:
-            operation = instruction
-            condition = None
+        operation, condition = split_instruction(instruction)
 
         if condition is not None and not condition_true(condition, acc):
             continue
@@ -43,7 +48,9 @@ def task_one(instructions: list[str], acc: int) -> int:
 
 
 def task_two(instructions: list[str], target: int):
-    # I need to get ranges of numbers and link those ranges to the number which is added.
+    for instruction in instructions:
+        operation, condition = split_instruction(instruction)
+        print(condition)
 
     return -1
 
