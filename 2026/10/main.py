@@ -229,6 +229,7 @@ class GraphMaze:
                     # Create a connection
                     # Traversal can either fully go to a connection or go halfway
                     # There are certain nodes which are always walls which they won't be able to go through
+                    # The solution can consider the nodes each robot must pass through *somehow*
                     pass
 
 
