@@ -151,7 +151,7 @@ class Hypermaze:
 
         return tuple(it.chain.from_iterable(coord3))
 
-    def dijkstra_solve(self):
+    def solve(self):
         new = {self.origin}
         distances = set()
         distance = 0
@@ -170,24 +170,6 @@ class Hypermaze:
             new = found
 
         return distance
-
-    def brute_force_solve(self):
-        i = 0
-        while True:
-            i += 1
-            print(i)
-            for directions in it.product(self.directions, repeat=i):
-                coords = self.origin
-                for direction in directions:
-                    coords = self.add_coords(coords, direction)
-                    if coords == self.solution:
-                        return i
-
-    def solve(self):
-        if self.n < 10:
-            return self.dijkstra_solve()
-        else:
-            return self.brute_force_solve()
 
 
 def task_two(mazes):
