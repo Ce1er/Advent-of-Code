@@ -1,3 +1,8 @@
+import functools
+import itertools as it
+from collections.abc import Callable
+
+
 def condition_true(condition, acc):
     condition = condition.strip().split(" ")
     if len(condition) != 3 and condition[0] != "acc":
@@ -47,19 +52,69 @@ def task_one(instructions: list[str], acc: int) -> int:
     return acc
 
 
+def apply_functions(functions, x):
+    for function in functions:
+        x = function(x)
+    return x
+
+
+def binary_search(arr, x, functions):
+    i = arr.start + len(arr) // 2
+    num = apply_functions(functions, i)
+    print(i, num)
+    if i != len(arr) and num == x:
+        return i
+    else:
+        return None
+
+
 def task_two(instructions: list[str], target: int):
+    critical_values = set()
+    for instruction in instructions:
+        _operation, condition = split_instruction(instruction)
+        if condition is not None:
+            num = int(condition.split(" ")[2])
+            if condition[1] == ">":
+                num += 1
+            critical_values.add(num)
+
+    range_map: dict[range, list[Callable]] = {}
+    int_max = 2**32 - 1
+    critical_values |= {int_max, -int_max}
+    for value in it.pairwise(sorted(critical_values)):
+        if len(value) == 2:
+            range_map[range(value[0], value[1])] = []
+        else:
+            range_map[range(value[0], int_max)] = []
+
     for instruction in instructions:
         operation, condition = split_instruction(instruction)
-        print(condition)
+        if condition is not None:
+            condition = condition.split(" ")
+            other = int(condition[2]) - 1
+            if condition[1] == "<":
+                other -= 1
+            for k, v in range_map.items():
+                if apply_functions(v, other) in k:
+                    v.append(functools.partial(operate, operation))
+        else:
+            for v in range_map.values():
+                v.append(functools.partial(operate, operation))
 
-    return -1
+    answers = set()
+    for k, v in range_map.items():
+        n = binary_search(k, target, v)
+        if n is not None:
+            answers.add(n)
+
+    return len(answers)
 
 
 def main():
     with open("input", "r") as f:
         lines = [x.strip() for x in f if x != "\n"]
 
-    # print(task_one(lines, 2026))
+    print(task_one(lines, 2026))
     print(task_two(lines, 2026))
 
 
